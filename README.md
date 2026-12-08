@@ -9,3 +9,7 @@ Juego de gimnasio para uso personal y familiar. Las repeticiones (contadas con l
 - `v1-espana.html`: primera versión, solo folclore español.
 
 Para usar la cámara hay que abrir el juego por https (GitHub Pages) o en local en Chrome.
+
+## Guardado
+
+El progreso se guarda en el navegador (localStorage), una clave por jugador (`syl-v1`, `syl-v1-1`…). Las partidas antiguas se cargan y se reparan solas; si una está dañada, se guarda una copia aparte antes de empezar de cero. En el Diario hay una copia de seguridad (copiar y restaurar un código).

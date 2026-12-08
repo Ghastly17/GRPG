@@ -62,6 +62,7 @@ section{display:none}section.on{display:block}
 .camst{position:absolute;left:8px;right:8px;bottom:8px;background:#0b0c24d9;border-radius:10px;padding:6px 10px;font-weight:800;font-size:14px}
 .meter{height:10px;background:#0d0f2a;border-radius:99px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
 .stage.cammode svg.mon{width:min(60%,200px)}
+.card textarea{width:100%;font:14px/1.4 ui-monospace,monospace;background:#0d0f2a;color:var(--ink);border:2px solid var(--panel2);border-radius:12px;padding:10px}
 .walk{display:flex;align-items:baseline;gap:10px;margin:8px 0 12px}.walk .big{font-size:56px;color:var(--ok)}
 .school{margin-bottom:26px}.school h2{font-size:30px;margin-bottom:4px}
 .story p{margin:8px 0;max-width:68ch}.cap{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start}.cap svg{width:72px;height:72px}.cap .st{font-size:13px;font-weight:800;color:var(--sun)}.cap.lock{opacity:.5}
@@ -97,6 +98,7 @@ input[type=number]{font:inherit;font-size:16px;background:#0d0f2a;color:var(--in
 .modal h2{font-size:38px;color:var(--sun)}
 .note{font-size:13px;color:var(--dim)}
 h3{font-size:22px;margin-bottom:8px}
+@media(max-width:600px){.hero{flex-wrap:wrap;width:100%}.mats{width:100%;flex-wrap:wrap;gap:4px 14px}}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.xpbar{width:100px}}
 </style>
 </head>
@@ -111,6 +113,7 @@ h3{font-size:22px;margin-bottom:8px}
     <div class="mats" id="mats"></div>
   </div>
 </header>
+<p class="tip" id="nosave" hidden>Este navegador no deja guardar el progreso (quizá estás en modo incógnito o sin espacio). Puedes seguir jugando, pero se perderá al cerrar. Haz una copia de seguridad en el Diario.</p>
 <nav role="tablist">
   <button role="tab" data-t="pelea" aria-selected="true">Combate</button>
   <button role="tab" data-t="historia">Historia</button>
@@ -192,6 +195,10 @@ h3{font-size:22px;margin-bottom:8px}
     <div class="card"><h3>Hoy</h3><div class="bars" id="today"></div><p class="note" id="streak"></p></div>
     <div class="card"><h3>Maestría</h3><p class="note">Cada ejercicio sube de nivel con las repeticiones que acumulas. Cada nivel suma un 2 % de daño con ese ejercicio.</p><div class="bars" id="mast"></div></div>
     <div class="card"><h3>Últimos 7 días</h3><div class="week" id="week"></div><div style="height:24px"></div><h3>Mejores series</h3><div class="bars" id="best"></div></div>
+    <div class="card"><h3>Copia de seguridad</h3><p class="note">El progreso se guarda en este navegador. Si borras los datos del navegador o cambias de móvil, se pierde. Copia este código y guárdalo en un sitio seguro (por ejemplo, mándatelo por mensaje). Para recuperarlo, pégalo aquí y pulsa «Restaurar».</p>
+      <textarea id="bk" rows="3" aria-label="Código de copia de seguridad" placeholder="Pega aquí tu código para restaurar"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn go" id="bkCopy">Copiar mi código</button><button class="btn" id="bkLoad">Restaurar</button></div>
+      <p class="note" id="bkMsg"></p></div>
   </div>
 </section>
 </div>
@@ -253,10 +260,17 @@ let P={list:['Jugador 1'],cur:0};
 try{const r=JSON.parse(localStorage.getItem('syl-players'));if(r&&r.list&&r.list.length)P=r}catch(e){}
 const KEY=()=>P.cur?'syl-v1-'+P.cur:'syl-v1';
 let S;
-function load(){S={coins:0,trophies:{},tech:{},spells:{},items:{bebida:0},seen:{},walk:{},xp:0,mats:{hierro:0,madera:0,cuero:0},gear:{},log:{},best:{},steps:{},spent:{},cur:'trasgo',hp:{},kills:{}};
- try{const r=JSON.parse(localStorage.getItem(KEY()));if(r)S=Object.assign(S,r)}catch(e){}}
+function load(){const D={coins:0,trophies:{},tech:{},spells:{},items:{bebida:0},seen:{},walk:{},xp:0,mats:{hierro:0,madera:0,cuero:0},gear:{},log:{},best:{},steps:{},spent:{},cur:'trasgo',hp:{},kills:{}};
+ S=D;let raw=null;try{raw=localStorage.getItem(KEY());const r=JSON.parse(raw);if(r&&typeof r==='object')S=fix(r)}catch(e){try{if(raw)localStorage.setItem(KEY()+'-dañado-'+Date.now(),raw)}catch(_){}}}
+function fix(r){const D0={coins:0,trophies:{},tech:{},spells:{},items:{bebida:0},seen:{},walk:{},xp:0,mats:{hierro:0,madera:0,cuero:0},gear:{},log:{},best:{},steps:{},spent:{},cur:'trasgo',hp:{},kills:{}};
+ const o=Object.assign(D0,r);for(const k in D0)if(typeof D0[k]==='object'&&(typeof o[k]!=='object'||!o[k]))o[k]=Array.isArray(D0[k])?[]:{...(k==='mats'?{hierro:0,madera:0,cuero:0}:k==='items'?{bebida:0}:{})};
+ o.mats=Object.assign({hierro:0,madera:0,cuero:0},o.mats);o.items=Object.assign({bebida:0},o.items);
+ for(const k of['xp','coins'])o[k]=Math.max(0,+o[k]||0);for(const k in o.mats)o.mats[k]=Math.max(0,+o.mats[k]||0);
+ if(!BEASTS.some(b=>b.id===o.cur))o.cur='trasgo';for(const k in o.hp)if(!(o.hp[k]>0))delete o.hp[k];
+ return o}
 load();
-const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(S));localStorage.setItem('syl-players',JSON.stringify(P))}catch(e){}};
+let saveOk=true;
+const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(S));localStorage.setItem('syl-players',JSON.stringify(P));if(!saveOk){saveOk=true;$('#nosave').hidden=true}}catch(e){if(saveOk){saveOk=false;$('#nosave').hidden=false}}};
 const lvl=()=>Math.floor(Math.sqrt(S.xp/40))+1, need=l=>40*(l-1)**2;
 let ex='flex',serie=0,combo=1,lastHit=0,plankT=null,plankS=0,idleT=null,task=null;
 let fx={furia:0,calma:false,viento:false,bebida:false,used:{}};
@@ -355,7 +369,7 @@ function strike(){
  if(S.hp[b.id]<=0)return win(b);
  save();fight();
 }
-function rest(){if(task||fx.calma)return;const b=beast();S.hp[b.id]=Math.min(b.hp,S.hp[b.id]+Math.ceil(b.hp*.05));serie=0;combo=1;save();fight();idleT=setTimeout(rest,10000)}
+function rest(){if(task||fx.calma)return;const b=beast();if(S.hp[b.id]>=b.hp)return;S.hp[b.id]=Math.min(b.hp,S.hp[b.id]+Math.ceil(b.hp*.05));serie=0;combo=1;save();fight();idleT=setTimeout(rest,10000)}
 function win(b){
  stopPlank();clearTimeout(idleT);
  const xp=Math.round(b.hp/2),cu=1+Math.floor(b.hp/150),co=Math.round(b.hp/6),l0=lvl(),first=!freed(b.id);
@@ -380,9 +394,9 @@ $('#winOk').onclick=()=>{$('#win').classList.remove('on');if(!S.seen.prologo){S.
 
 S.walk=S.walk||{};
 const today=()=>Math.max(S.steps[day()]||0,S.walk[day()]||0);
-const avail=()=>today()-(S.spent[day()]||0);
+const avail=()=>Math.max(0,today()-(S.spent[day()]||0));
 function mina(){$('#steps').value=S.steps[day()]||'';$('#stepsSum').textContent=`Hoy: ${(S.walk[day()]||0).toLocaleString('es')} contados en el juego y ${(S.steps[day()]||0).toLocaleString('es')} apuntados del reloj. Se usa el mayor: ${today().toLocaleString('es')}.`;$('#stepsLeft').textContent=avail().toLocaleString('es');$('#mine').disabled=$('#chop').disabled=avail()<STEP_COST}
-$('#saveSteps').onclick=()=>{const v=Math.max(0,Math.floor(+$('#steps').value||0));S.steps[day()]=v;save();mina();$('#gmsg').textContent='Pasos guardados.'};
+$('#saveSteps').onclick=()=>{const v=Math.min(200000,Math.max(0,Math.floor(+$('#steps').value||0)));S.steps[day()]=v;save();mina();$('#gmsg').textContent='Pasos guardados.'};
 const W={on:false,lp:9.8,base:9.8,above:false,last:0,run:0,n:0,got:false,wl:null,unsaved:0};
 function onMotion(e){
  const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;W.got=true;
@@ -397,7 +411,8 @@ function addWalk(n){
  if(W.unsaved>=20){W.unsaved=0;save();mina()}
 }
 async function lockScreen(){try{if(navigator.wakeLock&&W.on)W.wl=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&W.on)lockScreen()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&W.on)lockScreen();if(document.visibilityState==='hidden')save()});
+addEventListener('pagehide',()=>save());
 async function startWalk(){
  try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted'){$('#wst').textContent='Sin permiso para el sensor de movimiento.';return}}catch(e){$('#wst').textContent='Sin permiso para el sensor de movimiento.';return}
  Object.assign(W,{on:true,n:0,run:0,got:false,above:false,last:0,unsaved:0});
@@ -483,7 +498,7 @@ const TIP={flex:'Pon el móvil en el suelo a unos 2 m, de lado a ti, con el cuer
  curl:'Ponte de lado o de frente, con el brazo entero a la vista. Cuenta al subir la mano hasta el hombro y volver a estirar.',
  planc:'Ponte de lado a la cámara, con el cuerpo entero a la vista. Cada 2 segundos con el cuerpo recto es un golpe.'};
 const GO={flex:'Baja el pecho',sent:'Baja',abd:'Sube el tronco',zanc:'Baja la rodilla',curl:'Sube la mano'};
-const cam={on:false,lm:null,stream:null,face:'user',raf:0,phase:0,ema:null,lastRep:0,lastT:0,hold:0,vt:-1};
+const cam={err:0,on:false,lm:null,stream:null,face:'user',raf:0,phase:0,ema:null,lastRep:0,lastT:0,hold:0,vt:-1};
 const J={L:{s:11,e:13,w:15,h:23,k:25,a:27},R:{s:12,e:14,w:16,h:24,k:26,a:28}};
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 let asp=4/3;
@@ -522,7 +537,7 @@ function draw(l){
 function loop(){
  if(!cam.on)return;cam.raf=requestAnimationFrame(loop);
  const v=$('#vid');if(v.readyState<2||v.currentTime===cam.vt)return;cam.vt=v.currentTime;
- const t=performance.now();let res;try{res=cam.lm.detectForVideo(v,t)}catch(e){return}
+ const t=performance.now();let res;try{res=cam.lm.detectForVideo(v,t);cam.err=0}catch(e){if(++cam.err>60){stopCam();$('#tip').hidden=false;$('#tip').textContent='El detector de movimiento ha fallado en este dispositivo. Usa el botón para contar a mano o recarga la página.'}return}
  const l=res&&res.landmarks&&res.landmarks[0];draw(l);
  const dt=Math.min(.2,(t-(cam.lastT||t))/1000);cam.lastT=t;
  if(!l){camSt('No veo a nadie. Ponte delante de la cámara.');return}
@@ -536,9 +551,11 @@ async function startCam(){
   const v=$('#vid');v.srcObject=cam.stream;await v.play();asp=(v.videoWidth/v.videoHeight)||4/3;
   $('#cam').classList.toggle('mir',cam.face==='user');
   if(!cam.lm){camSt('Cargando el detector de movimiento (solo la primera vez)…');
-   const m=await import(CDN+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(CDN+'/wasm');
+   const to=new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error(),{name:'Timeout'})),60000));
+   await Promise.race([to,(async()=>{const m=await import(CDN+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(CDN+'/wasm');
    const o=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1});
-   try{cam.lm=await m.PoseLandmarker.createFromOptions(fs,o('GPU'))}catch(e){cam.lm=await m.PoseLandmarker.createFromOptions(fs,o('CPU'))}}
+   try{cam.lm=await m.PoseLandmarker.createFromOptions(fs,o('GPU'))}catch(e){cam.lm=await m.PoseLandmarker.createFromOptions(fs,o('CPU'))}})()])}
+  cam.stream.getVideoTracks().forEach(tr=>tr.onended=()=>{if(cam.on){stopCam();$('#tip').hidden=false;$('#tip').textContent='La cámara se ha desconectado.'}});
   cam.on=true;cam.phase=0;cam.ema=null;cam.hold=0;cam.lastT=0;stopPlank();
   $('#camBtn').textContent='Apagar cámara';$('#flip').hidden=false;$('#camBtn').disabled=false;fight();loop();
  }catch(e){
@@ -556,6 +573,13 @@ function stopCam(){
 }
 $('#camBtn').onclick=()=>cam.on?stopCam():startCam();
 $('#flip').onclick=()=>{cam.face=cam.face==='user'?'environment':'user';stopCam();startCam()};
+$('#bkCopy').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:2,name:P.list[P.cur],S}))));$('#bk').value=code;
+ try{await navigator.clipboard.writeText(code);$('#bkMsg').textContent='Código copiado. Guárdalo en un sitio seguro.'}catch(e){$('#bk').select();$('#bkMsg').textContent='Código listo en el recuadro: selecciónalo y cópialo.'}};
+$('#bkLoad').onclick=()=>{let d;try{d=JSON.parse(decodeURIComponent(escape(atob($('#bk').value.trim()))))}catch(e){$('#bkMsg').textContent='Ese código no es válido.';return}
+ if(!d||!d.S||typeof d.S!=='object'){$('#bkMsg').textContent='Ese código no es válido.';return}
+ if($('#bkLoad').dataset.ok!=='1'){$('#bkLoad').dataset.ok='1';$('#bkLoad').textContent='Pulsa otra vez para sustituir a '+P.list[P.cur];return}
+ $('#bkLoad').dataset.ok='';$('#bkLoad').textContent='Restaurar';S=fix(d.S);save();all();go('diario');$('#bkMsg').textContent='Progreso restaurado.'};
+addEventListener('storage',e=>{if(task||!e.key||!(e.key===KEY()||e.key==='syl-players'))return;try{const r=JSON.parse(localStorage.getItem('syl-players'));if(r&&r.list&&r.list.length)P=r}catch(_){}load();all()});
 function who(){const w=$('#who');w.innerHTML='';P.list.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;w.appendChild(o)});w.value=P.cur}
 function all(){stopPlank();clearTimeout(idleT);task=null;resetFx();serie=0;combo=1;ex=beast().weak;who();hud();fight();mina();escuelas();mercado();historia();diario();if(!S.seen.prologo)story('Sudor y Leyenda',PROLOGO,'Empezar')}
 $('#who').onchange=e=>{if(W.on)stopWalk();P.cur=+e.target.value;load();save();all()};
