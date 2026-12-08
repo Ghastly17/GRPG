@@ -70,6 +70,16 @@ img.px{width:64px;height:64px;image-rendering:pixelated}
 .cam.mir canvas{transform:scaleX(-1)}
 .camst{position:absolute;left:6px;right:6px;top:6px;background:#0b0c24c4;border-radius:8px;padding:4px 8px;font-weight:800;font-size:13px;line-height:1.3}
 @media(max-width:420px){.camst{font-size:12px;padding:3px 6px}}
+.scene{container-type:inline-size}
+.bign{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);text-align:center;pointer-events:none;font-family:"Lilita One",Impact,sans-serif;font-size:max(44px,18cqw);line-height:.9;color:#fff;opacity:.88;-webkit-text-stroke:2px #0b0c22;text-shadow:0 3px 0 #0b0c22}
+.bign small{display:block;font:800 max(11px,2.6cqw)/1.2 Nunito,sans-serif;-webkit-text-stroke:0;text-shadow:0 1px 2px #000;opacity:.95}
+.fsx{position:absolute;right:6px;bottom:6px;pointer-events:auto;min-height:36px;padding:0 12px;font-size:14px;background:#0b0c22cc;color:#fff;border-radius:10px}
+.fsp{right:auto;left:6px;font:24px 'Lilita One',sans-serif;background:#e2492bdd;min-width:64px;min-height:48px}
+.camst .meter{height:max(12px,2.4cqw);border:2px solid #0b0c22}
+.ds:fullscreen,.ds.fs{position:fixed;inset:0;z-index:30;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:8px;background:#0b0c22}
+.ds:fullscreen .scene,.ds.fs .scene{width:min(100%,calc((100dvh - 90px)*16/9))}
+.ds:fullscreen .hud,.ds.fs .hud{width:min(100%,calc((100dvh - 90px)*16/9))}
+.ds:fullscreen .camst,.ds.fs .camst{font-size:max(14px,2.2cqw)}
 .meter{height:10px;background:#0d0f2a;border-radius:99px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
 .card textarea{width:100%;font:14px/1.4 ui-monospace,monospace;background:#0d0f2a;color:var(--ink);border:2px solid var(--panel2);border-radius:12px;padding:10px}
 .walk{display:flex;align-items:baseline;gap:10px;margin:8px 0 12px}.walk .big{font-size:56px;color:var(--ok)}
@@ -136,10 +146,11 @@ h3{font-size:22px;margin-bottom:8px}
   <div class="grid">
     <div class="stage" id="stage">
       <div class="ds"><div class="scene"><canvas id="bcv" width="480" height="270" aria-label="Escena de combate"></canvas>
+        <div class="bign" id="bign" hidden><span id="bignN">0</span><small id="bignL">reps</small></div><button class="fsx" id="fsx" hidden>Salir</button><button class="fsx fsp" id="fsp" hidden>+1</button>
         <div class="cam" id="cam" hidden><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="camst"><span id="camst">Cargando…</span><div class="meter"><i id="mtr"></i></div></div></div></div>
         <div class="hud"><div class="pan"><b id="hn"></b><span id="hsub"></span></div><div class="pan foe"><b id="mn"></b><span id="mhp"></span><div class="hp"><i id="mhpi"></i></div></div></div></div>
       <p class="legend" id="leg"></p>
-      <div class="row" style="margin-top:10px"><button class="btn go" id="camBtn">Activar cámara</button><button class="btn" id="flip" hidden>Cambiar cámara</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn go" id="camBtn">Activar cámara</button><button class="btn" id="flip" hidden>Cambiar cámara</button><button class="btn" id="fsBtn">Pantalla completa</button></div>
       <div class="tip" id="tip" hidden></div>
       <div class="chips" id="chips"></div>
       <div class="chips" id="spells"></div>
@@ -313,7 +324,7 @@ function fight(){
  spellRow();
  const E=mv();
  hitBtn(E);$('#hsub').textContent=E.n;
- $('#serie').textContent=serie;$('#combo').textContent='x'+combo.toFixed(1).replace('.0','');$('#dpr').textContent=dmg();
+ $('#serie').textContent=serie;$('#combo').textContent='x'+combo.toFixed(1).replace('.0','');$('#dpr').textContent=dmg();bigN(serie,'reps en esta serie');
  $('#beasts').innerHTML=BEASTS.map((m,i)=>{const lock=!unlocked(i);const why=lvl()<m.lv?'Se desbloquea en el nivel '+m.lv:'Libera antes a '+(BEASTS[i-1]||{}).n;return `<button class="mrow${m.id===S.cur?' cur':''}" data-b="${m.id}" ${lock?'disabled':''}>${thumb(m.id,lock)}<span><span class="t">${m.n}</span><br><span class="s">${lock?why:m.o+'. Débil a '+exN(m.weak).toLowerCase()+'.'}</span></span><span class="tag">${freed(m.id)?'Liberado':''}</span></button>`}).join('');
  if(S.seen.prologo&&!S.seen[b.id]){S.seen[b.id]=1;save();story(b.n,[STORY[b.id][0]],'¡A por ello!')}
 }
@@ -325,12 +336,20 @@ function spellRow(){
  const L=SPELLS.filter(x=>S.spells[x.id]);
  $('#spells').innerHTML=L.map(x=>`<button class="chip spell" data-s="${x.id}" ${fx.used[x.id]?'disabled':''} title="${x.d}">${x.n}</button>`).join('')+(S.items.bebida>0&&!fx.bebida?`<button class="chip spell" data-s="bebida">Bebida energética (${S.items.bebida})</button>`:'')+(fx.furia>0?`<span class="tag">Furia: ${fx.furia} reps</span>`:'')+(fx.bebida?'<span class="tag">Bebida: +50 %</span>':'');
 }
+let fsOn=false;
+function bigN(n,l){const show=cam.on||fsOn;$('#bign').hidden=!show;if(show){$('#bignN').textContent=n;$('#bignL').textContent=l}}
+function setFs(on){fsOn=on;$('.ds').classList.toggle('fs',on&&!document.fullscreenElement);$('#fsx').hidden=!on;$('#fsp').hidden=!on;fight()}
+async function enterFs(){const el=$('.ds');try{if(el.requestFullscreen){await el.requestFullscreen()}else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen()}else throw 0;try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){}setFs(true)}
+async function exitFs(){try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}setFs(false)}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fsOn&&!$('.ds').classList.contains('fs'))setFs(false)});
+$('#fsBtn').onclick=enterFs;$('#fsp').onclick=()=>$('#hit').click();$('#fsx').onclick=exitFs;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fsOn)exitFs()});
 function lesson(){
  $('#mn').textContent=task.title;$('#mhp').textContent=task.done+' / '+task.n+(mv().sec?' golpes (2 s cada uno)':' reps');
  $('#mhpi').style.width=(task.done/task.n*100)+'%';$('#leg').innerHTML=`<b>${task.place}.</b> `+task.d;
  BT.set({bg:task.em,foe:task.em});$('#hn').textContent=P.list[P.cur]+' · Nv '+lvl();
  const E=mv();$('#hsub').textContent=E.n;$('#chips').innerHTML=`<button class="chip ${E.tech?'tech':''}" aria-pressed="true">${E.n}</button>`;$('#spells').innerHTML='';
- hitBtn(E);$('#serie').textContent=serie;$('#combo').textContent='—';$('#dpr').textContent='—';
+ hitBtn(E);$('#serie').textContent=serie;$('#combo').textContent='—';$('#dpr').textContent='—';bigN(task.done+'/'+task.n,mv().sec?'golpes de plancha':'reps de la lección');
 }
 function startTask(t){stopPlank();task={done:0,...t};ex=t.move;serie=0;combo=1;cam.phase=0;cam.ema=null;cam.hold=0;go('pelea')}
 function endTask(ok){const t=task;task=null;stopPlank();ex=beast().weak;serie=0;combo=1;if(ok){t.onDone();save();hud();story('¡Lección completada!',[t.doneTxt],'Seguir')}fight()}
@@ -717,7 +736,7 @@ async function startCam(){
    const o=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1});
    try{cam.lm=await m.PoseLandmarker.createFromOptions(fs,o('GPU'))}catch(e){cam.lm=await m.PoseLandmarker.createFromOptions(fs,o('CPU'))}})()])}
   cam.stream.getVideoTracks().forEach(tr=>tr.onended=()=>{if(cam.on){stopCam();$('#tip').hidden=false;$('#tip').textContent='La cámara se ha desconectado.'}});
-  cam.on=true;cam.phase=0;cam.ema=null;cam.hold=0;cam.lastT=0;stopPlank();
+  cam.on=true;cam.phase=0;cam.ema=null;cam.hold=0;cam.lastT=0;stopPlank();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>cam.wl=w).catch(()=>{})}catch(e){}
   $('#camBtn').textContent='Apagar cámara';$('#flip').hidden=false;$('#camBtn').disabled=false;fight();loop();
  }catch(e){
   stopCam();
@@ -728,7 +747,7 @@ async function startCam(){
   $('#tip').hidden=false;$('#tip').textContent=msg;
  }
 }
-function stopCam(){
+function stopCam(){try{cam.wl&&cam.wl.release()}catch(e){}cam.wl=null;
  cam.on=false;cancelAnimationFrame(cam.raf);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;
  $('#cam').hidden=true;$('#camBtn').textContent='Activar cámara';$('#camBtn').disabled=false;$('#flip').hidden=true;fight();
 }
