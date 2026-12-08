@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sudor y Leyenda</title>
-<meta name="claude:search" content="Sudor y Leyenda is a fitness role-playing game where every real exercise rep you do hits a creature from world folklore, from the Japanese kappa to the Norwegian troll, each with its legend. The device camera tracks your body with pose detection and counts push-ups, squats, sit-ups, lunges, curls and plank time, or you tap once per rep; you trade logged steps for iron and wood, follow a story chapter by chapter, learn harder exercise variants in a dojo and spells in a magic tower by doing reps, forge gear by doing curls, trade in a market, and track your workout diary. Dark night-blue game housing with illustrated monsters, a big hit button and health bars.">
+<title>GRPG</title>
+<meta name="claude:search" content="GRPG is a fitness role-playing game where every real exercise rep you do hits a creature from world folklore, from the Japanese kappa to the Norwegian troll, each with its legend. The device camera tracks your body with pose detection and counts push-ups, squats, sit-ups, lunges, curls and plank time, or you tap once per rep; you trade logged steps for iron and wood, follow a story chapter by chapter, learn harder exercise variants in a dojo and spells in a magic tower by doing reps, forge gear by doing curls, trade in a market, and track your workout diary. Dark night-blue game housing with illustrated monsters, a big hit button and health bars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -111,7 +111,7 @@ h3{font-size:22px;margin-bottom:8px}
 <body>
 <div class="wrap">
 <header>
-  <h1>Sudor <span>y</span> Leyenda</h1>
+  <h1>G<span>RPG</span></h1>
   <div class="who"><select id="who" aria-label="Jugador"></select><button class="btn" id="addP" aria-label="Añadir jugador">+ Jugador</button><span id="newP" hidden><input id="pname" maxlength="16" placeholder="Nombre" aria-label="Nombre del jugador"><button class="btn go" id="okP">Crear</button></span></div>
   <div class="hero">
     <div class="lv" id="lv">Nv 1</div>
@@ -739,7 +739,7 @@ $('#bkLoad').onclick=()=>{let d;try{d=JSON.parse(decodeURIComponent(escape(atob(
  $('#bkLoad').dataset.ok='';$('#bkLoad').textContent='Restaurar';S=fix(d.S);save();all();go('diario');$('#bkMsg').textContent='Progreso restaurado.'};
 addEventListener('storage',e=>{if(task||!e.key||!(e.key===KEY()||e.key==='syl-players'))return;try{const r=JSON.parse(localStorage.getItem('syl-players'));if(r&&r.list&&r.list.length)P=r}catch(_){}load();all()});
 function who(){const w=$('#who');w.innerHTML='';P.list.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;w.appendChild(o)});w.value=P.cur}
-function all(){stopPlank();clearTimeout(idleT);task=null;resetFx();serie=0;combo=1;ex=beast().weak;who();hud();fight();mina();escuelas();mercado();historia();diario();if(!S.seen.prologo)story('Sudor y Leyenda',PROLOGO,'Empezar')}
+function all(){stopPlank();clearTimeout(idleT);task=null;resetFx();serie=0;combo=1;ex=beast().weak;who();hud();fight();mina();escuelas();mercado();historia();diario();if(!S.seen.prologo)story('GRPG',PROLOGO,'Empezar')}
 $('#who').onchange=e=>{if(W.on)stopWalk();P.cur=+e.target.value;load();save();all()};
 $('#addP').onclick=()=>{$('#newP').hidden=false;$('#pname').focus()};
 const addP=()=>{const n=$('#pname').value.trim();if(!n)return;if(W.on)stopWalk();P.list.push(n);P.cur=P.list.length-1;$('#pname').value='';$('#newP').hidden=true;load();save();all()};

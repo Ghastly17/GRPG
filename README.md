@@ -1,4 +1,4 @@
-# GRPG · Sudor y Leyenda
+# GRPG
 
 Juego de gimnasio para uso personal y familiar. Las repeticiones (contadas con la cámara o a mano) golpean a criaturas del folclore del mundo; los pasos compran materiales para forjar equipo.
 
