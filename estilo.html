@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estilo gráfico · Sudor y Leyenda</title>
+<meta name="claude:search" content="Style proposal for the fitness RPG Sudor y Leyenda: an animated side-view pixel-art battle mock where a martial-arts hero runs in and strikes a river creature, with health bars, damage numbers and critical-hit flashes, plus two alternative looks, a vector storybook style and a paper cut-out puppet style. In Spanish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a designer pitching looks to a friend, short and visual
+   IDEA: a handheld console's battle screen, side view, two fighters on platforms
+   PICTURE: the live pixel duel itself, big, at the top
+   COLOUR and TYPE: the game's night indigo, terracotta and saffron; Lilita One titles, Press Start 2P only inside the battle HUD
+   LAYOUT: title, the mock with its controls, then two alternative cards and what is realistic */
+:root{color-scheme:dark;--bg:#14163a;--panel:#1f2252;--panel2:#2a2e6a;--ink:#f6efe2;--dim:#b9b6d6;--red:#e2492b;--sun:#f5b700;--ok:#58c08a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:20px max(4vw,14px) 56px}
+h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}
+.lead{color:var(--dim);max-width:62ch;margin:8px 0 18px}
+.ds{background:#0b0c22;border-radius:22px;padding:12px;box-shadow:0 10px 0 #070816}
+canvas{display:block;width:100%;image-rendering:pixelated;border-radius:10px 10px 0 0;background:#000;aspect-ratio:16/9}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;font:10px/1.6 "Press Start 2P",monospace}
+.pan{background:linear-gradient(#2f3b8f,#1d2566);border:3px solid #c9d2ff;border-radius:6px;padding:8px 10px;box-shadow:inset 0 0 0 2px #10164a}
+.pan.foe{background:linear-gradient(#8f2f3b,#5a1a26);border-color:#ffd0c9}
+.pan b{display:block;font-weight:400;font-size:11px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;gap:2px;margin-top:4px;flex-wrap:wrap}.seg i{width:8px;height:10px;background:#f5b700;border:1px solid #000}.seg i.e{background:#2a1a1a}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:800 16px Nunito,sans-serif;color:var(--ink);background:var(--panel2);border:0;border-radius:12px;min-height:44px;padding:0 18px;cursor:pointer}
+button.go{background:var(--red);color:#fff}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tag{display:inline-block;background:var(--sun);color:#222;font-weight:800;font-size:13px;border-radius:8px;padding:2px 10px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:22px}
+.card{background:var(--panel);border-radius:20px;padding:16px}
+.card svg{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:12px}
+.card h2{font-size:26px;margin-bottom:6px}
+.card p{margin:6px 0}
+.note{font-size:14px;color:var(--dim)}
+ul{padding-left:20px;margin:8px 0}li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Tres estilos para los combates</h1>
+<p class="lead">Arriba tienes el que te recomiendo, funcionando: un duelo de lado en pixel art, con la idea de las batallas de los juegos tácticos de la DS, pero con dibujos propios. Pulsa «Repetición» como si hicieras una flexión.</p>
+
+<div class="ds">
+  <canvas id="cv" width="240" height="135" aria-label="Combate de ejemplo: tu personaje golpea a un kappa"></canvas>
+  <div class="hud">
+    <div class="pan"><b>Aprendiz · Nv 4</b>PV <span id="hpH">30</span>/30<div class="seg" id="segH"></div></div>
+    <div class="pan foe"><b>Kappa</b>PV <span id="hpE">40</span>/40<div class="seg" id="segE"></div></div>
+  </div>
+</div>
+<div class="ctl"><button class="go" id="rep">Repetición</button><button id="tec">Técnica (cada 5 reps)</button><button id="auto">Pausar demo</button></div>
+<p class="note">Todo está dibujado con código, sin imágenes descargadas. Cada criatura tendría su escenario (aquí, un río de Japón) y su propio ataque.</p>
+
+<div class="opts">
+  <div class="card">
+    <span class="tag">Recomendado</span>
+    <h2>A. Duelo pixel de lado</h2>
+    <p>Tu personaje a la izquierda y la criatura a la derecha, cada una sobre su plataforma. Con cada repetición corre, golpea y vuelve. Cada 5 repeticiones sale una técnica especial con destello. Paneles de vida abajo, como en una consola portátil.</p>
+    <p class="note">Es lo que mejor encaja con lo que te gusta, y en el móvil se ve nítido aunque esté lejos.</p>
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 320 180" role="img" aria-label="Vista previa: estilo cuento ilustrado">
+      <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c98b"/><stop offset="1" stop-color="#f3a07a"/></linearGradient>
+      <radialGradient id="kb" cx=".35" cy=".3"><stop offset="0" stop-color="#9ee08a"/><stop offset=".6" stop-color="#5aa84a"/><stop offset="1" stop-color="#2f5e27"/></radialGradient></defs>
+      <rect width="320" height="180" fill="url(#sk)"/><circle cx="250" cy="50" r="26" fill="#fff3c4"/>
+      <path d="M0 120 Q60 80 120 110 T240 100 T320 110 V180 H0Z" fill="#c9785e"/><path d="M0 145 Q80 125 160 140 T320 135 V180 H0Z" fill="#7a4f6e"/>
+      <ellipse cx="200" cy="160" rx="44" ry="7" fill="#000" opacity=".25"/>
+      <ellipse cx="200" cy="120" rx="38" ry="36" fill="#7a5a30"/><ellipse cx="200" cy="115" rx="28" ry="36" fill="url(#kb)"/>
+      <ellipse cx="200" cy="80" rx="20" ry="6" fill="#bfe6f5" stroke="#fff" stroke-width="3"/>
+      <circle cx="190" cy="108" r="6" fill="#fff"/><circle cx="191" cy="109" r="3" fill="#111"/><circle cx="210" cy="108" r="6" fill="#fff"/><circle cx="211" cy="109" r="3" fill="#111"/>
+      <path d="M193 122 h14 l-7 10Z" fill="#f5b700"/>
+      <g transform="translate(80 92)"><ellipse cx="0" cy="68" rx="20" ry="5" fill="#000" opacity=".25"/><rect x="-10" y="20" width="20" height="30" rx="8" fill="#f3efe6"/><rect x="-10" y="34" width="20" height="5" fill="#f5b700"/><rect x="-8" y="48" width="6" height="18" rx="3" fill="#2f4a8a"/><rect x="2" y="48" width="6" height="18" rx="3" fill="#2f4a8a"/><circle cx="0" cy="8" r="12" fill="#f2c59b"/><path d="M-12 4 Q0 -12 12 4Z" fill="#3a2a4a"/><rect x="-12" y="2" width="24" height="4" fill="#e2492b"/><path d="M-12 4 Q-24 0 -28 8" stroke="#e2492b" stroke-width="3" fill="none"/><rect x="8" y="24" width="26" height="6" rx="3" fill="#f2c59b"/></g>
+    </svg>
+    <h2>B. Cuento ilustrado</h2>
+    <p>Lo que ya tienes, pero más rico: sombras suaves, luz, fondos pintados por región y animaciones de golpe y de respirar.</p>
+    <p class="note">El cambio más rápido. Se ve muy bien de cerca, pero desde lejos lo es menos que el pixel art.</p>
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 320 180" role="img" aria-label="Vista previa: estilo recortables de papel">
+      <rect width="320" height="180" fill="#f1e4c8"/><circle cx="70" cy="50" r="28" fill="#e2492b"/>
+      <path d="M0 125 L50 90 L95 118 L150 70 L210 115 L260 85 L320 120 V180 H0Z" fill="#2a64a8"/><path d="M0 150 Q80 130 160 148 T320 145 V180 H0Z" fill="#1d3f6e"/>
+      <g fill="#14163a"><ellipse cx="215" cy="118" rx="30" ry="32"/><ellipse cx="215" cy="84" rx="18" ry="5"/><path d="M200 130 l-10 26 h8 l6-18Z M230 130 l10 26 h-8 l-6-18Z"/><circle cx="85" cy="92" r="10"/><path d="M75 104 h20 l4 30 h-28Z M77 134 l-6 24 h7 l6-20Z M93 134 l6 24 h-7 l-6-20Z M95 108 l26 -6 l1 6 l-26 6Z"/><path d="M76 90 q-12 -2 -16 6" stroke="#14163a" stroke-width="3" fill="none"/></g>
+      <circle cx="208" cy="110" r="4" fill="#f5b700"/><circle cx="224" cy="110" r="4" fill="#f5b700"/>
+    </svg>
+    <h2>C. Recortables de papel</h2>
+    <p>Siluetas recortadas sobre fondos de papel de colores, que se mueven como marionetas, al estilo de un teatro de sombras.</p>
+    <p class="note">Muy original y elegante, y encaja con las leyendas. Los ejercicios se ven menos detallados.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3>Qué es realista en un juego web como este</h3>
+  <ul>
+    <li>Todo se dibuja con código, así que cada personaje y escenario lo diseño yo desde cero y es original.</li>
+    <li>En pixel art puedo hacer animaciones cortas: correr, golpear, recibir daño, técnicas especiales, partículas y temblores de pantalla.</li>
+    <li>Lo que no puedo es igualar a mano el detalle de un equipo de artistas profesionales. Si más adelante quieres más detalle, se pueden encargar dibujos y yo los integro.</li>
+  </ul>
+</div>
+</div>
+
+<script>
+{
+const cv=document.getElementById('cv'),x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+const W=240,H=135,K='#1a1028';
+const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+const E=(cx,cy,rx,ry,c)=>{x.fillStyle=c;for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(1-(j*j)/(ry*ry)));x.fillRect(Math.round(cx-w),Math.round(cy+j),w*2+1,1)}};
+const EO=(cx,cy,rx,ry,c)=>{E(cx,cy,rx+1,ry+1,K);E(cx,cy,rx,ry,c)};
+const RO=(a,b,w,h,c)=>{R(a-1,b-1,w+2,h+2,K);R(a,b,w,h,c)};
+let t0=performance.now(),hpE=40,hpH=30,anim=null,auto=true,lastAuto=0,shake=0,flash=0,pops=[],drops=[],reps=0,cut=0;
+
+function bg(t){
+ const sky=['#7ec4e8','#93cfec','#a9daf0','#c4e6f3'];sky.forEach((c,i)=>R(0,i*14,W,14,c));
+ R(0,56,W,10,'#d6eef6');
+ x.fillStyle='#8fb0cc';x.beginPath();x.moveTo(0,70);[[30,52],[55,62],[90,40],[120,60],[150,50],[185,64],[215,46],[240,58]].forEach(p=>x.lineTo(...p));x.lineTo(240,80);x.lineTo(0,80);x.fill();
+ R(86,40,8,3,'#fff');R(84,43,12,2,'#e9f4fa');
+ x.fillStyle='#6c8fb0';x.beginPath();x.moveTo(0,78);[[40,64],[70,72],[110,60],[150,74],[190,62],[240,72]].forEach(p=>x.lineTo(...p));x.lineTo(240,86);x.lineTo(0,86);x.fill();
+ R(0,84,W,14,'#3d7fb8');R(0,86,W,2,'#5a9ad0');
+ for(let i=0;i<14;i++){const sx=(i*37+t*.02)%W;R(sx,89+(i%3)*3,6,1,'#a9daf0')}
+ R(0,98,W,37,'#5aa84a');R(0,98,W,2,'#7cc46a');
+ for(let i=0;i<30;i++)R((i*53)%W,104+(i*7)%28,2,1,'#3c6e31');
+ R(196,52,3,34,'#c23b22');R(214,52,3,34,'#c23b22');R(192,50,28,3,'#c23b22');R(190,48,32,2,K);R(195,57,22,2,'#c23b22');
+ E(26,72,10,8,'#f2a7c3');E(18,68,7,6,'#f7c4d6');R(25,78,3,10,'#5a3b2a');
+ // plataformas
+ E(62,112,34,7,'#3c6e31');R(28,112,69,5,'#2c5226');E(62,111,32,5,'#6fbf5e');
+ E(176,112,34,7,'#3c6e31');R(142,112,69,5,'#2c5226');E(176,111,32,5,'#6fbf5e');
+}
+function hero(px,py,pose,t){
+ const run=pose==='run',hit=pose==='hit'||pose==='tec',leg=run?Math.sin(t/40)*3:0,bob=pose==='idle'?Math.round(Math.sin(t/300)):0;
+ py+=bob;
+ E(px,py+20,9,2,'#00000055');
+ // cinta del pelo ondeando
+ const wv=Math.round(Math.sin(t/90)*2);R(px-12,py-17+wv,6,2,'#e2492b');R(px-16,py-16-wv,5,2,'#b8341b');
+ // piernas
+ RO(px-5+leg,py+6,4,13,'#2f4a8a');RO(px+1-leg,py+6,4,13,'#1f3060');
+ RO(px-6+leg,py+18,6,3,'#5a3b2a');RO(px+1-leg,py+18,6,3,'#5a3b2a');
+ // brazo de atrás
+ RO(px-8,py-6,4,9,'#c98e68');
+ // torso
+ RO(px-6,py-8,12,15,'#f3efe6');R(px-6,py+1,12,3,'#f5b700');R(px+2,py-8,4,15,'#d9d3e3');R(px-1,py-8,2,6,'#c98e68');
+ // cabeza
+ EO(px,py-16,6,6,'#f2c59b');E(px-1,py-19,6,3,'#3a2a4a');R(px-7,py-17,14,2,'#e2492b');R(px+3,py-14,2,2,K);R(px+4,py-10,2,1,'#c98e68');
+ // brazo delantero
+ if(hit){RO(px+5,py-6,14,4,'#f2c59b');RO(px+18,py-7,5,6,'#f3efe6')}else RO(px+5,py-6,4,9,'#f2c59b');
+}
+function kappa(px,py,t,hurt){
+ const bob=Math.round(Math.sin(t/260)*1.5);py+=bob;
+ E(px,py+20,14,3,'#00000055');
+ EO(px+4,py+2,15,14,'#7a5a30');for(let i=-2;i<=2;i++)R(px+4+i*5,py-6+Math.abs(i)*2,1,14,'#5b4222');
+ EO(px-2,py+4,11,14,hurt?'#ffffff':'#5aa84a');E(px-5,py,5,6,hurt?'#fff':'#7cc46a');
+ RO(px-8,py+16,5,4,'#3c6e31');RO(px+2,py+16,5,4,'#3c6e31');
+ EO(px-4,py-12,9,8,hurt?'#fff':'#5aa84a');E(px-6,py-14,4,3,hurt?'#fff':'#7cc46a');
+ E(px-4,py-20,8,2,'#fff');E(px-4,py-20,6,1,'#bfe6f5');
+ R(px-11,py-14,3,3,'#fff');R(px-11,py-13,2,2,K);R(px-4,py-14,3,3,'#fff');R(px-4,py-13,2,2,K);
+ R(px-15,py-9,6,3,'#f5b700');R(px-15,py-7,4,1,'#c48f00');
+ RO(px-14,py+2,6,3,'#5aa84a');
+}
+function segs(id,v,m){document.getElementById(id).innerHTML=Array.from({length:m/2},(_,i)=>`<i class="${i*2<v?'':'e'}"></i>`).join('')}
+function hudU(){document.getElementById('hpE').textContent=hpE;document.getElementById('hpH').textContent=hpH;segs('segE',hpE,40);segs('segH',hpH,30)}
+function attack(tec){if(anim)return;reps++;anim={t:performance.now(),tec:tec||reps%5===0,done:false}}
+function frame(now){
+ const t=now-t0;let hx=62,pose='idle',hurt=false;
+ if(auto&&!anim&&now-lastAuto>1800){lastAuto=now;attack()}
+ if(anim){const a=now-anim.t,T=anim.tec?380:0;
+  if(anim.tec&&a<T){cut=a/T}else cut=0;
+  const b=a-T;
+  if(b<0){}
+  else if(b<220){pose='run';hx=62+b/220*84}
+  else if(b<420){pose=anim.tec?'tec':'hit';hx=146;if(!anim.done){anim.done=true;const d=anim.tec?12:4+Math.round(Math.random()*2);hpE=Math.max(0,hpE-d);hudU();pops.push({v:d,x:170,y:70,t:now,c:anim.tec});shake=anim.tec?10:4;flash=anim.tec?8:3;for(let i=0;i<(anim.tec?14:6);i++)drops.push({x:166,y:96,vx:(Math.random()-.3)*2.5,vy:-Math.random()*2.5-1,l:30})}}
+  else if(b<700){pose='run';hx=146-(b-420)/280*84}
+  else{anim=null;if(hpE<=0){setTimeout(()=>{hpE=40;hudU()},900)}}
+ }
+ const sx=shake>0?(Math.random()-.5)*shake:0;shake=Math.max(0,shake-.6);
+ R(0,0,W,H,'#0b0c22');x.save();x.translate(Math.round(sx),0);bg(t);
+ if(hpE>0||(anim&&anim.done))kappa(176,92,t,flash>0&&Math.floor(flash)%2===0);
+ hero(hx,92,pose,t);
+ drops=drops.filter(d=>{d.x+=d.vx;d.y+=d.vy;d.vy+=.15;d.l--;R(d.x,d.y,2,2,d.l%4<2?'#bfe6f5':'#fff');return d.l>0});
+ x.restore();flash=Math.max(0,flash-.25);
+ if(cut>0){x.fillStyle='rgba(10,8,30,.85)';x.fillRect(0,0,W,H);const w=Math.min(1,cut*2)*W;R(W-w,52,w,30,'#e2492b');R(W-w,54,w,2,'#f5b700');R(W-w,78,w,2,'#f5b700');
+  x.font='8px "Press Start 2P"';x.fillStyle='#fff';x.fillText('¡PUÑO DEL RÍO!',W-w+60,71)}
+ pops=pops.filter(p=>{const a=(now-p.t)/900;if(a>1)return false;x.font=(p.c?'12px':'8px')+' "Press Start 2P"';x.fillStyle=K;x.fillText(p.v,p.x+1,p.y-a*20+1);x.fillStyle=p.c?'#f5b700':'#fff';x.fillText(p.v,p.x,p.y-a*20);return true});
+ requestAnimationFrame(frame);
+}
+document.getElementById('rep').onclick=()=>attack(false);
+document.getElementById('tec').onclick=()=>attack(true);
+document.getElementById('auto').onclick=e=>{auto=!auto;e.target.textContent=auto?'Pausar demo':'Reanudar demo'};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)auto=false;
+hudU();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
