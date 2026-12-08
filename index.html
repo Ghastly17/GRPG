@@ -62,6 +62,7 @@ section{display:none}section.on{display:block}
 .camst{position:absolute;left:8px;right:8px;bottom:8px;background:#0b0c24d9;border-radius:10px;padding:6px 10px;font-weight:800;font-size:14px}
 .meter{height:10px;background:#0d0f2a;border-radius:99px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
 .stage.cammode svg.mon{width:min(60%,200px)}
+.walk{display:flex;align-items:baseline;gap:10px;margin:8px 0 12px}.walk .big{font-size:56px;color:var(--ok)}
 .tip{font-size:14px;background:var(--panel2);border-radius:12px;padding:8px 12px;margin-top:10px}
 .stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--dim);font-size:14px}
 .stats b{color:var(--ink);font-size:18px}
@@ -137,9 +138,14 @@ h3{font-size:22px;margin-bottom:8px}
 <section id="mina">
   <div class="grid">
     <div class="card">
-      <h3>Pasos de hoy</h3>
-      <p class="note">Apunta los pasos que marca tu móvil o reloj. Cada 300 pasos dan para un viaje a la mina o al bosque.</p>
-      <div class="row"><input type="number" id="steps" min="0" step="100" inputmode="numeric" aria-label="Pasos de hoy"><button class="btn go" id="saveSteps">Guardar</button></div>
+      <h3>Caminata con el móvil</h3>
+      <p class="note">El juego cuenta tus pasos con el sensor de movimiento del móvil mientras esta página está abierta. Lleva el móvil en la mano o en un bolsillo; la pantalla se queda encendida.</p>
+      <div class="walk"><span class="big" id="wcount">0</span><span class="note" id="wst">pasos en esta caminata</span></div>
+      <button class="btn go" id="walkBtn" style="width:100%">Empezar caminata</button>
+      <h3 style="margin-top:18px">Pasos de tu reloj o app de salud</h3>
+      <p class="note">Si tu reloj o la app de salud del móvil ya cuenta los pasos, apunta aquí el total de hoy. Cuenta el mayor de los dos números, para no sumar dos veces los mismos pasos.</p>
+      <div class="row"><input type="number" id="steps" min="0" step="100" inputmode="numeric" aria-label="Pasos de hoy según tu reloj"><button class="btn" id="saveSteps">Guardar</button></div>
+      <p class="note" id="stepsSum"></p>
       <p class="big" style="font-size:34px;margin:16px 0 4px" id="stepsLeft"></p>
       <p class="note">pasos disponibles para recolectar</p>
       <div class="row" style="margin-top:12px"><button class="btn" id="mine">Minar hierro · 300</button><button class="btn" id="chop">Talar madera · 300</button></div>
@@ -147,7 +153,7 @@ h3{font-size:22px;margin-bottom:8px}
     </div>
     <div class="card">
       <h3>Cómo se juega</h3>
-      <p>Las criaturas vienen de leyendas de todo el mundo. Cada una tiene un ejercicio débil que hace doble daño. Al vencerla ganas experiencia y cuero. Con los pasos consigues hierro y madera, y en la fragua los conviertes en equipo que sube tu daño.</p>
+      <p>Las criaturas vienen de leyendas de todo el mundo. Cada una tiene un ejercicio débil que hace doble daño. Al vencerla ganas experiencia y cuero. Cada 300 pasos dan para un viaje a la mina o al bosque, donde consigues hierro y madera, y en la fragua los conviertes en equipo que sube tu daño.</p>
       <p class="note">La cámara cuenta tus repeticiones; el vídeo se analiza en tu propio dispositivo y no se envía a ningún sitio. Escucha a tu cuerpo y para si algo duele.</p>
     </div>
   </div>
@@ -192,7 +198,7 @@ let P={list:['Jugador 1'],cur:0};
 try{const r=JSON.parse(localStorage.getItem('syl-players'));if(r&&r.list&&r.list.length)P=r}catch(e){}
 const KEY=()=>P.cur?'syl-v1-'+P.cur:'syl-v1';
 let S;
-function load(){S={xp:0,mats:{hierro:0,madera:0,cuero:0},gear:{},log:{},best:{},steps:{},spent:{},cur:'trasgo',hp:{},kills:{}};
+function load(){S={walk:{},xp:0,mats:{hierro:0,madera:0,cuero:0},gear:{},log:{},best:{},steps:{},spent:{},cur:'trasgo',hp:{},kills:{}};
  try{const r=JSON.parse(localStorage.getItem(KEY()));if(r)S=Object.assign(S,r)}catch(e){}}
 load();
 const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(S));localStorage.setItem('syl-players',JSON.stringify(P))}catch(e){}};
@@ -272,9 +278,38 @@ $('#chips').onclick=e=>{const c=e.target.closest('[data-e]');if(!c)return;stopPl
 $('#beasts').onclick=e=>{const c=e.target.closest('[data-b]');if(!c||c.disabled)return;stopPlank();S.cur=c.dataset.b;ex=beast().weak;serie=0;combo=1;save();fight()};
 $('#winOk').onclick=()=>$('#win').classList.remove('on');
 
-const avail=()=>(S.steps[day()]||0)-(S.spent[day()]||0);
-function mina(){$('#steps').value=S.steps[day()]||'';$('#stepsLeft').textContent=avail().toLocaleString('es');$('#mine').disabled=$('#chop').disabled=avail()<STEP_COST}
-$('#saveSteps').onclick=()=>{const v=Math.max(0,Math.floor(+$('#steps').value||0));S.steps[day()]=Math.max(v,S.spent[day()]||0);save();mina();$('#gmsg').textContent='Pasos guardados.'};
+S.walk=S.walk||{};
+const today=()=>Math.max(S.steps[day()]||0,S.walk[day()]||0);
+const avail=()=>today()-(S.spent[day()]||0);
+function mina(){$('#steps').value=S.steps[day()]||'';$('#stepsSum').textContent=`Hoy: ${(S.walk[day()]||0).toLocaleString('es')} contados en el juego y ${(S.steps[day()]||0).toLocaleString('es')} apuntados del reloj. Se usa el mayor: ${today().toLocaleString('es')}.`;$('#stepsLeft').textContent=avail().toLocaleString('es');$('#mine').disabled=$('#chop').disabled=avail()<STEP_COST}
+$('#saveSteps').onclick=()=>{const v=Math.max(0,Math.floor(+$('#steps').value||0));S.steps[day()]=v;save();mina();$('#gmsg').textContent='Pasos guardados.'};
+const W={on:false,lp:9.8,base:9.8,above:false,last:0,run:0,n:0,got:false,wl:null,unsaved:0};
+function onMotion(e){
+ const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;W.got=true;
+ const m=Math.hypot(a.x,a.y,a.z);W.lp=W.lp*.75+m*.25;W.base=W.base*.98+m*.02;const d=W.lp-W.base,t=e.timeStamp||performance.now();
+ if(!W.above&&d>1.1){W.above=true;const dt=t-W.last;if(dt<280)return;W.last=t;
+  if(dt>2000)W.run=0;W.run++;
+  if(W.run===4)addWalk(4);else if(W.run>4)addWalk(1);}
+ else if(W.above&&d<.3)W.above=false;
+}
+function addWalk(n){
+ const k=day();S.walk[k]=(S.walk[k]||0)+n;W.n+=n;W.unsaved+=n;$('#wcount').textContent=W.n.toLocaleString('es');
+ if(W.unsaved>=20){W.unsaved=0;save();mina()}
+}
+async function lockScreen(){try{if(navigator.wakeLock&&W.on)W.wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&W.on)lockScreen()});
+async function startWalk(){
+ try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted'){$('#wst').textContent='Sin permiso para el sensor de movimiento.';return}}catch(e){$('#wst').textContent='Sin permiso para el sensor de movimiento.';return}
+ Object.assign(W,{on:true,n:0,run:0,got:false,above:false,last:0,unsaved:0});
+ addEventListener('devicemotion',onMotion);lockScreen();
+ $('#wcount').textContent='0';$('#wst').textContent='pasos en esta caminata · ¡en marcha!';$('#walkBtn').textContent='Terminar caminata';
+ setTimeout(()=>{if(W.on&&!W.got){stopWalk();$('#wst').textContent='Este dispositivo no envía datos de movimiento. Ábrelo en el móvil, desde la dirección https del juego.'}},2500);
+}
+function stopWalk(){
+ W.on=false;removeEventListener('devicemotion',onMotion);try{W.wl&&W.wl.release()}catch(e){}W.wl=null;
+ $('#walkBtn').textContent='Empezar caminata';$('#wst').textContent=W.n?`pasos en la última caminata. ¡Bien hecho!`:'pasos en esta caminata';save();mina();
+}
+$('#walkBtn').onclick=()=>W.on?stopWalk():startWalk();
 const gather=(m,txt)=>{if(avail()<STEP_COST)return;S.spent[day()]=(S.spent[day()]||0)+STEP_COST;S.mats[m]++;save();hud();mina();$('#gmsg').textContent=txt;blip(330)};
 $('#mine').onclick=()=>gather('hierro','Has sacado una pieza de hierro.');
 $('#chop').onclick=()=>gather('madera','Has cortado un tronco de madera.');
@@ -388,9 +423,9 @@ $('#camBtn').onclick=()=>cam.on?stopCam():startCam();
 $('#flip').onclick=()=>{cam.face=cam.face==='user'?'environment':'user';stopCam();startCam()};
 function who(){const w=$('#who');w.innerHTML='';P.list.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;w.appendChild(o)});w.value=P.cur}
 function all(){stopPlank();clearTimeout(idleT);serie=0;combo=1;ex=beast().weak;who();hud();fight();mina();fragua();diario()}
-$('#who').onchange=e=>{P.cur=+e.target.value;load();save();all()};
+$('#who').onchange=e=>{if(W.on)stopWalk();P.cur=+e.target.value;load();save();all()};
 $('#addP').onclick=()=>{$('#newP').hidden=false;$('#pname').focus()};
-const addP=()=>{const n=$('#pname').value.trim();if(!n)return;P.list.push(n);P.cur=P.list.length-1;$('#pname').value='';$('#newP').hidden=true;load();save();all()};
+const addP=()=>{const n=$('#pname').value.trim();if(!n)return;if(W.on)stopWalk();P.list.push(n);P.cur=P.list.length-1;$('#pname').value='';$('#newP').hidden=true;load();save();all()};
 $('#okP').onclick=addP;$('#pname').onkeydown=e=>{if(e.key==='Enter')addP()};
 all();
 }
