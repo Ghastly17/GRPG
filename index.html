@@ -80,6 +80,15 @@ img.px{width:64px;height:64px;image-rendering:pixelated}
 .ds:fullscreen .scene,.ds.fs .scene{width:min(100%,calc((100dvh - 90px)*16/9))}
 .ds:fullscreen .hud,.ds.fs .hud{width:min(100%,calc((100dvh - 90px)*16/9))}
 .ds:fullscreen .camst,.ds.fs .camst{font-size:max(14px,2.2cqw)}
+@media(orientation:portrait){.ds:fullscreen,.ds.fs{justify-content:flex-start;padding-top:max(12px,env(safe-area-inset-top))}
+ .ds:fullscreen .scene,.ds:fullscreen .hud,.ds.fs .scene,.ds.fs .hud{width:100%}
+ .ds:fullscreen .bign,.ds.fs .bign{position:fixed;left:0;right:0;bottom:14vh;transform:none;font-size:34vw}
+ .ds:fullscreen .bign small,.ds.fs .bign small{font-size:5vw}
+ .ds:fullscreen .fsx,.ds.fs .fsx{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));min-height:56px;font-size:18px;right:16px}
+ .ds:fullscreen .fsp,.ds.fs .fsp{right:auto;left:16px;min-width:96px;font-size:30px}
+ .ds:fullscreen .camst,.ds.fs .camst{position:fixed;left:16px;right:16px;top:calc(56.25vw + 110px);font-size:5vw;padding:10px 14px}
+ .ds:fullscreen .camst .meter,.ds.fs .camst .meter{height:22px;margin-top:10px}
+ .ds:fullscreen #fsx,.ds.fs #fsx{border:2px solid #c9d2ff}}
 .meter{height:10px;background:#0d0f2a;border-radius:99px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
 .card textarea{width:100%;font:14px/1.4 ui-monospace,monospace;background:#0d0f2a;color:var(--ink);border:2px solid var(--panel2);border-radius:12px;padding:10px}
 .walk{display:flex;align-items:baseline;gap:10px;margin:8px 0 12px}.walk .big{font-size:56px;color:var(--ok)}
@@ -339,7 +348,7 @@ function spellRow(){
 let fsOn=false;
 function bigN(n,l){const show=cam.on||fsOn;$('#bign').hidden=!show;if(show){$('#bignN').textContent=n;$('#bignL').textContent=l}}
 function setFs(on){fsOn=on;$('.ds').classList.toggle('fs',on&&!document.fullscreenElement);$('#fsx').hidden=!on;$('#fsp').hidden=!on;fight()}
-async function enterFs(){const el=$('.ds');try{if(el.requestFullscreen){await el.requestFullscreen()}else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen()}else throw 0;try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){}setFs(true)}
+async function enterFs(){const el=$('.ds');try{if(el.requestFullscreen){await el.requestFullscreen()}else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen()}else throw 0;}catch(e){}setFs(true)}
 async function exitFs(){try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}setFs(false)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fsOn&&!$('.ds').classList.contains('fs'))setFs(false)});
 $('#fsBtn').onclick=enterFs;$('#fsp').onclick=()=>$('#hit').click();$('#fsx').onclick=exitFs;
