@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sudor y Leyenda</title>
+<meta name="claude:search" content="Sudor y Leyenda is a fitness role-playing game where every real exercise rep you do hits a creature from Spanish folklore. You tap once per push-up, squat, sit-up, lunge or curl, hold planks on a timer, trade logged steps for iron and wood, forge gear that boosts your damage, and track your workout diary. Dark night-blue game housing with illustrated monsters, a big hit button and health bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, sweaty, a bit epic; a pocket arcade cabinet for your living-room workout
+   IDEA: a village fair bestiary poster where each rep is a blow against a folklore beast
+   PICTURE: the creature itself, big, with its health bar and the giant hit button under it
+   COLOUR and TYPE: night indigo ground, terracotta red for blows, saffron for rewards; Lilita One + Nunito
+   LAYOUT: top bar with hero stats, tabs, then one stage per tab; stacks to one column on phones */
+:root{color-scheme:dark;--bg:#14163a;--panel:#1f2252;--panel2:#2a2e6a;--ink:#f6efe2;--dim:#b9b6d6;--red:#e2492b;--red2:#ff7752;--sun:#f5b700;--ok:#58c08a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#2d2f78 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;letter-spacing:.3px;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}
+header h1 span{color:var(--red2)}
+.hero{display:flex;gap:14px;align-items:center;background:var(--panel);padding:8px 14px;border-radius:16px}
+.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,#pname{font:inherit;font-size:16px;font-weight:800;background:var(--panel);color:var(--ink);border:0;border-radius:12px;padding:0 12px;min-height:44px}
+#pname{background:#0d0f2a;width:140px}
+.lv{font-family:"Lilita One";font-size:26px;color:var(--sun)}
+.xpbar,.hp{height:12px;background:#0d0f2a;border-radius:99px;overflow:hidden;width:160px}
+.xpbar i,.hp i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .25s}
+.mats{display:flex;gap:10px;font-weight:800;font-size:14px;color:var(--dim)}
+.mats b{color:var(--ink)}
+nav{display:flex;gap:8px;margin:18px 0;overflow-x:auto}
+nav button{background:var(--panel);padding:0 18px;font-weight:800;flex:none}
+nav button[aria-selected=true]{background:var(--red);color:#fff}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.card{background:var(--panel);border-radius:20px;padding:18px}
+.stage{position:relative;background:linear-gradient(#262a6e,#191b48 70%,#101231);border-radius:20px;padding:18px;overflow:hidden}
+.stage svg.mon{display:block;width:min(100%,340px);height:auto;margin:6px auto 0}
+.stage .hp{width:100%;height:18px;margin-top:8px}.stage .hp i{background:var(--red)}
+.mname{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mname h2{font-size:30px}.mname small{color:var(--dim)}
+.hit{width:100%;min-height:96px;margin-top:14px;background:var(--red);color:#fff;font-family:"Lilita One";font-size:34px;border-radius:20px;box-shadow:0 6px 0 #8c2412;transition:transform .05s}
+.hit:active{transform:translateY(4px);box-shadow:0 2px 0 #8c2412}
+.hit small{display:block;font:700 14px Nunito;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--panel2);padding:0 14px;font-weight:700;position:relative}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip em{font-style:normal;font-size:12px;background:var(--sun);color:#222;border-radius:6px;padding:1px 6px;margin-left:6px}
+.pop{position:absolute;font-family:"Lilita One";font-size:30px;color:var(--sun);pointer-events:none;animation:up .8s ease-out forwards;text-shadow:0 2px 0 #000}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.shake{animation:sh .15s}@keyframes sh{50%{transform:translateX(6px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}.pop{display:none}}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--dim);font-size:14px}
+.stats b{color:var(--ink);font-size:18px}
+.list{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel2);border-radius:16px;padding:8px 12px;text-align:left;width:100%}
+.mrow svg{width:64px;height:64px}
+.mrow[disabled]{opacity:.45;cursor:not-allowed}
+.mrow .t{font-weight:800}.mrow .s{font-size:13px;color:var(--dim)}
+.mrow.cur{outline:3px solid var(--sun)}
+.tag{font-size:13px;font-weight:800;color:var(--sun);white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=number]{font:inherit;font-size:16px;background:#0d0f2a;color:var(--ink);border:2px solid var(--panel2);border-radius:12px;padding:10px 12px;width:150px;min-height:44px}
+.btn{background:var(--panel2);padding:0 16px;font-weight:800}
+.btn.go{background:var(--sun);color:#222}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gear .card{display:flex;flex-direction:column;gap:8px}
+.pips{display:flex;gap:4px}.pips i{width:18px;height:8px;border-radius:4px;background:#0d0f2a}.pips i.f{background:var(--sun)}
+.bars .b{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars .b div{height:14px;background:#0d0f2a;border-radius:99px;overflow:hidden}.bars .b div i{display:block;height:100%;background:var(--red2)}
+.bars .b span:last-child{text-align:right;font-weight:800}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px}
+.week div{background:var(--red);border-radius:6px 6px 2px 2px;min-height:3px;position:relative}
+.week span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--dim)}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}.modal .card{max-width:420px;text-align:center}
+.modal h2{font-size:38px;color:var(--sun)}
+.note{font-size:13px;color:var(--dim)}
+h3{font-size:22px;margin-bottom:8px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.xpbar{width:100px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Sudor <span>y</span> Leyenda</h1>
+  <div class="who"><select id="who" aria-label="Jugador"></select><button class="btn" id="addP" aria-label="Añadir jugador">+ Jugador</button><span id="newP" hidden><input id="pname" maxlength="16" placeholder="Nombre" aria-label="Nombre del jugador"><button class="btn go" id="okP">Crear</button></span></div>
+  <div class="hero">
+    <div class="lv" id="lv">Nv 1</div>
+    <div><div class="xpbar"><i id="xpi"></i></div><div class="note" id="xpt"></div></div>
+    <div class="mats" id="mats"></div>
+  </div>
+</header>
+<nav role="tablist">
+  <button role="tab" data-t="pelea" aria-selected="true">Combate</button>
+  <button role="tab" data-t="mina">Mina y bosque</button>
+  <button role="tab" data-t="fragua">Fragua</button>
+  <button role="tab" data-t="diario">Diario</button>
+</nav>
+
+<section id="pelea" class="on">
+  <div class="grid">
+    <div class="stage" id="stage">
+      <div class="mname"><h2 id="mn"></h2><small id="mhp"></small></div>
+      <div class="hp"><i id="mhpi"></i></div>
+      <div id="msvg"></div>
+      <div class="chips" id="chips"></div>
+      <button class="hit" id="hit"></button>
+      <div class="stats"><span>Serie <b id="serie">0</b></span><span>Combo <b id="combo">x1</b></span><span>Daño/rep <b id="dpr">0</b></span></div>
+      <p class="note" id="rage">Haz una repetición real y pulsa el botón (o la barra espaciadora). Si descansas más de 30 s, la criatura se cura un poco.</p>
+    </div>
+    <div class="card">
+      <h3>Bestiario</h3>
+      <div class="list" id="beasts"></div>
+    </div>
+  </div>
+</section>
+
+<section id="mina">
+  <div class="grid">
+    <div class="card">
+      <h3>Pasos de hoy</h3>
+      <p class="note">Apunta los pasos que marca tu móvil o reloj. Cada 300 pasos dan para un viaje a la mina o al bosque.</p>
+      <div class="row"><input type="number" id="steps" min="0" step="100" inputmode="numeric" aria-label="Pasos de hoy"><button class="btn go" id="saveSteps">Guardar</button></div>
+      <p class="big" style="font-size:34px;margin:16px 0 4px" id="stepsLeft"></p>
+      <p class="note">pasos disponibles para recolectar</p>
+      <div class="row" style="margin-top:12px"><button class="btn" id="mine">⛏ Minar hierro · 300</button><button class="btn" id="chop">Talar madera · 300</button></div>
+      <p class="note" id="gmsg"></p>
+    </div>
+    <div class="card">
+      <h3>Cómo se juega</h3>
+      <p>Cada criatura tiene un ejercicio débil que hace doble daño. Al vencerla ganas experiencia y cuero. Con los pasos consigues hierro y madera, y en la fragua los conviertes en equipo que sube tu daño.</p>
+      <p class="note">Es un juego de honor: tú cuentas tus repeticiones. Escucha a tu cuerpo y para si algo duele.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fragua">
+  <p class="note" style="margin-top:0">Cada nivel de equipo suma un 8 % de daño a todos tus golpes.</p>
+  <div class="gear" id="gear"></div>
+</section>
+
+<section id="diario">
+  <div class="grid">
+    <div class="card"><h3>Hoy</h3><div class="bars" id="today"></div><p class="note" id="streak"></p></div>
+    <div class="card"><h3>Últimos 7 días</h3><div class="week" id="week"></div><div style="height:24px"></div><h3>Mejores series</h3><div class="bars" id="best"></div></div>
+  </div>
+</section>
+</div>
+
+<div class="modal" id="win"><div class="card"><h2>¡Victoria!</h2><p id="winTxt"></p><button class="btn go" id="winOk">Seguir entrenando</button></div></div>
+
+<script>
+{
+const EX=[
+ {id:'flex',n:'Flexiones'},{id:'sent',n:'Sentadillas'},{id:'abd',n:'Abdominales'},
+ {id:'zanc',n:'Zancadas'},{id:'curl',n:'Curl de bíceps'},{id:'planc',n:'Plancha',sec:true}];
+const BEASTS=[
+ {id:'trasgo',n:'Trasgo',hp:60,lv:1,weak:'sent',c:'#d9482b',c2:'#8f2615',k:'imp',d:'Duendecillo travieso que te esconde las llaves.'},
+ {id:'ojan',n:'Ojáncanu',hp:130,lv:2,weak:'flex',c:'#7a8a3a',c2:'#4c5822',k:'giant',d:'Gigante de un solo ojo de los montes.'},
+ {id:'cuel',n:'Cuélebre',hp:220,lv:3,weak:'abd',c:'#2f9e8f',c2:'#1b5e55',k:'snake',d:'Serpiente alada que guarda tesoros en las cuevas.'},
+ {id:'nube',n:'Nuberu',hp:340,lv:5,weak:'zanc',c:'#8d94c9',c2:'#545a8f',k:'cloud',d:'Señor de las tormentas, viaja en una nube.'},
+ {id:'coco',n:'El Coco',hp:480,lv:7,weak:'planc',c:'#3a3352',c2:'#1d1930',k:'shadow',d:'Sombra que aparece cuando no se entrena.'},
+ {id:'lobi',n:'Lobishome',hp:650,lv:9,weak:'curl',c:'#8a6a4c',c2:'#54402c',k:'wolf',d:'Hombre lobo de las noches de luna llena.'}];
+const GEAR=[{id:'guan',n:'Guantes de hierro'},{id:'cint',n:'Cinturón de cuero'},{id:'zapa',n:'Zapatillas de viento'},{id:'amul',n:'Amuleto del roble'}];
+const MAXT=5,STEP_COST=300;
+const $=s=>document.querySelector(s);
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let P={list:['Jugador 1'],cur:0};
+try{const r=JSON.parse(localStorage.getItem('syl-players'));if(r&&r.list&&r.list.length)P=r}catch(e){}
+const KEY=()=>P.cur?'syl-v1-'+P.cur:'syl-v1';
+let S;
+function load(){S={xp:0,mats:{hierro:0,madera:0,cuero:0},gear:{},log:{},best:{},steps:{},spent:{},cur:'trasgo',hp:{},kills:{}};
+ try{const r=JSON.parse(localStorage.getItem(KEY()));if(r)S=Object.assign(S,r)}catch(e){}}
+load();
+const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(S));localStorage.setItem('syl-players',JSON.stringify(P))}catch(e){}};
+const lvl=()=>Math.floor(Math.sqrt(S.xp/40))+1, need=l=>40*(l-1)**2;
+let ex='flex',serie=0,combo=1,lastHit=0,plankT=null,plankS=0,idleT=null;
+const beast=()=>BEASTS.find(b=>b.id===S.cur);
+const gearMult=()=>1+0.08*GEAR.reduce((a,g)=>a+(S.gear[g.id]||0),0);
+const dmg=()=>{const b=beast();return Math.round((3+lvl())*gearMult()*(b.weak===ex?2:1)*combo)};
+
+function mon(b,size){
+ const C=b.c,D=b.c2;let body='';
+ const eye=(x,y,r=9)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+2}" cy="${y+1}" r="${r*.5}" fill="#111"/>`;
+ if(b.k==='imp')body=`<path d="M60 70 L45 30 L75 58Z M140 70 L155 30 L125 58Z" fill="${D}"/><ellipse cx="100" cy="115" rx="52" ry="58" fill="${C}"/><ellipse cx="88" cy="95" rx="30" ry="26" fill="#fff" opacity=".12"/>${eye(82,100)}${eye(118,100)}<path d="M80 135 Q100 150 120 135" stroke="#3a0d05" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M92 138 l4 8 4-8 M104 138 l4 8 4-8" fill="#fff"/>`;
+ else if(b.k==='giant')body=`<rect x="50" y="50" width="100" height="125" rx="40" fill="${C}"/><rect x="60" y="60" width="40" height="60" rx="20" fill="#fff" opacity=".12"/><path d="M50 60 Q100 20 150 60" fill="${D}"/>${eye(100,100,20)}<path d="M72 145 L128 145" stroke="#26300f" stroke-width="7" stroke-linecap="round"/><rect x="30" y="100" width="24" height="60" rx="12" fill="${D}"/><rect x="146" y="100" width="24" height="60" rx="12" fill="${D}"/>`;
+ else if(b.k==='snake')body=`<path d="M40 60 Q10 20 60 40 Z M160 60 Q190 20 140 40Z" fill="${D}"/><path d="M50 170 Q30 130 80 120 Q140 110 120 80" stroke="${C}" stroke-width="34" fill="none" stroke-linecap="round"/><ellipse cx="118" cy="70" rx="38" ry="28" fill="${C}"/>${eye(108,64,8)}${eye(132,64,8)}<path d="M150 80 l18 4 -6 6 M168 84 l-4 8" stroke="#e2492b" stroke-width="4" fill="none"/><path d="M60 150 Q70 140 85 138" stroke="#fff" opacity=".2" stroke-width="6" fill="none"/>`;
+ else if(b.k==='cloud')body=`<g fill="${C}"><circle cx="70" cy="80" r="36"/><circle cx="110" cy="65" r="44"/><circle cx="145" cy="88" r="32"/><rect x="50" y="80" width="115" height="40" rx="20"/></g><circle cx="95" cy="55" r="18" fill="#fff" opacity=".15"/>${eye(92,88,8)}${eye(124,88,8)}<path d="M100 110 Q108 104 116 110" stroke="#262a55" stroke-width="5" fill="none"/><path d="M85 125 l-12 25 12-2 -8 26 M135 125 l-10 22 10-2 -6 22" stroke="${'#f5b700'}" stroke-width="6" fill="none" stroke-linejoin="round"/>`;
+ else if(b.k==='shadow')body=`<path d="M40 175 Q50 60 100 40 Q150 60 160 175 Q140 160 130 175 Q115 160 100 175 Q85 160 70 175 Q55 160 40 175Z" fill="${C}"/><path d="M70 70 Q100 50 120 60" stroke="#fff" opacity=".12" stroke-width="10" fill="none"/><circle cx="82" cy="100" r="9" fill="#f5b700"/><circle cx="118" cy="100" r="9" fill="#f5b700"/><path d="M80 130 Q100 120 120 130" stroke="#000" stroke-width="5" fill="none"/>`;
+ else body=`<path d="M58 62 L62 22 L88 52Z M142 62 L138 22 L112 52Z" fill="${D}"/><ellipse cx="100" cy="110" rx="58" ry="62" fill="${C}"/><ellipse cx="100" cy="135" rx="32" ry="26" fill="#d9c2a3"/>${eye(80,98,8)}${eye(120,98,8)}<ellipse cx="100" cy="125" rx="10" ry="7" fill="#1a1208"/><path d="M88 145 l5 10 5-10 M102 145 l5 10 5-10" fill="#fff"/>`;
+ return `<svg class="${size?'':'mon'}" viewBox="0 0 200 200" role="img" aria-label="${b.n}"><ellipse cx="100" cy="186" rx="62" ry="10" fill="#000" opacity=".35"/>${body}</svg>`;
+}
+
+function hud(){
+ const l=lvl(),a=need(l),z=need(l+1);
+ $('#lv').textContent='Nv '+l;$('#xpi').style.width=((S.xp-a)/(z-a)*100)+'%';
+ $('#xpt').textContent=(S.xp-a)+' / '+(z-a)+' XP';
+ $('#mats').innerHTML=`<span>Hierro <b>${S.mats.hierro}</b></span><span>Madera <b>${S.mats.madera}</b></span><span>Cuero <b>${S.mats.cuero}</b></span>`;
+}
+function fight(){
+ const b=beast();if(S.hp[b.id]==null)S.hp[b.id]=b.hp;
+ $('#mn').textContent=b.n;$('#mhp').textContent=S.hp[b.id]+' / '+b.hp+' PV';
+ $('#mhpi').style.width=(S.hp[b.id]/b.hp*100)+'%';$('#msvg').innerHTML=mon(b);
+ $('#chips').innerHTML=EX.map(e=>`<button class="chip" data-e="${e.id}" aria-pressed="${e.id===ex}">${e.n}${e.id===b.weak?'<em>Débil ×2</em>':''}</button>`).join('');
+ const E=EX.find(e=>e.id===ex);
+ $('#hit').innerHTML=E.sec?(plankT?`Parar plancha · ${plankS}s<small>Cada 2 s de plancha es un golpe</small>`:'Empezar plancha<small>Cada 2 s de plancha es un golpe</small>'):`+1 ${E.n}<small>Pulsa después de cada repetición</small>`;
+ $('#serie').textContent=serie;$('#combo').textContent='x'+combo.toFixed(1).replace('.0','');$('#dpr').textContent=dmg();
+ $('#beasts').innerHTML=BEASTS.map(m=>{const lock=lvl()<m.lv;return `<button class="mrow${m.id===S.cur?' cur':''}" data-b="${m.id}" ${lock?'disabled':''}>${mon(m,1)}<span><span class="t">${m.n}</span><br><span class="s">${lock?'Se desbloquea en el nivel '+m.lv:m.d+' Débil a '+EX.find(e=>e.id===m.weak).n.toLowerCase()+'.'}</span></span><span class="tag">${S.kills[m.id]?'×'+S.kills[m.id]:''}</span></button>`}).join('');
+}
+let ac;function blip(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='square';g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}catch(e){}}
+function strike(){
+ const b=beast(),now=Date.now();
+ combo=now-lastHit<4000?Math.min(2,combo+0.1):1;lastHit=now;
+ const d=dmg();S.hp[b.id]=Math.max(0,S.hp[b.id]-d);serie++;
+ const t=day();S.log[t]=S.log[t]||{};S.log[t][ex]=(S.log[t][ex]||0)+1;
+ if(serie>(S.best[ex]||0))S.best[ex]=serie;
+ const st=$('#stage'),p=document.createElement('div');p.className='pop';p.textContent='-'+d;
+ p.style.left=(35+Math.random()*30)+'%';p.style.top='120px';st.appendChild(p);setTimeout(()=>p.remove(),800);
+ const sv=$('#msvg svg');sv&&sv.classList.add('shake');blip(220+combo*120);
+ clearTimeout(idleT);idleT=setTimeout(rest,30000);
+ if(S.hp[b.id]<=0)return win(b);
+ save();fight();
+}
+function rest(){const b=beast();S.hp[b.id]=Math.min(b.hp,S.hp[b.id]+Math.ceil(b.hp*.05));serie=0;combo=1;save();fight();idleT=setTimeout(rest,10000)}
+function win(b){
+ stopPlank();clearTimeout(idleT);
+ const xp=Math.round(b.hp/2),cu=1+Math.floor(b.hp/150);
+ S.xp+=xp;S.mats.cuero+=cu;S.kills[b.id]=(S.kills[b.id]||0)+1;S.hp[b.id]=b.hp;
+ $('#winTxt').textContent=`Has vencido a ${b.n} con ${serie} repeticiones en esta serie. Ganas ${xp} XP y ${cu} de cuero.`;
+ serie=0;combo=1;save();hud();fight();$('#win').classList.add('on');blip(660);setTimeout(()=>blip(880),120);
+}
+function stopPlank(){if(plankT){clearInterval(plankT);plankT=null;plankS=0}}
+$('#hit').onclick=()=>{
+ const E=EX.find(e=>e.id===ex);
+ if(!E.sec)return strike();
+ if(plankT){stopPlank();fight();return}
+ plankS=0;plankT=setInterval(()=>{plankS++;if(plankS%2===0)strike();else fight()},1000);fight();
+};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('#pelea').classList.contains('on')&&!$('#win').classList.contains('on')&&!['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();$('#hit').click()}});
+$('#chips').onclick=e=>{const c=e.target.closest('[data-e]');if(!c)return;stopPlank();ex=c.dataset.e;serie=0;combo=1;fight()};
+$('#beasts').onclick=e=>{const c=e.target.closest('[data-b]');if(!c||c.disabled)return;stopPlank();S.cur=c.dataset.b;ex=beast().weak;serie=0;combo=1;save();fight()};
+$('#winOk').onclick=()=>$('#win').classList.remove('on');
+
+const avail=()=>(S.steps[day()]||0)-(S.spent[day()]||0);
+function mina(){$('#steps').value=S.steps[day()]||'';$('#stepsLeft').textContent=avail().toLocaleString('es');$('#mine').disabled=$('#chop').disabled=avail()<STEP_COST}
+$('#saveSteps').onclick=()=>{const v=Math.max(0,Math.floor(+$('#steps').value||0));S.steps[day()]=Math.max(v,S.spent[day()]||0);save();mina();$('#gmsg').textContent='Pasos guardados.'};
+const gather=(m,txt)=>{if(avail()<STEP_COST)return;S.spent[day()]=(S.spent[day()]||0)+STEP_COST;S.mats[m]++;save();hud();mina();$('#gmsg').textContent=txt;blip(330)};
+$('#mine').onclick=()=>gather('hierro','Has sacado una pieza de hierro.');
+$('#chop').onclick=()=>gather('madera','Has cortado un tronco de madera.');
+
+const cost=t=>({hierro:2*(t+1),madera:2*(t+1),cuero:t+1});
+const can=c=>Object.keys(c).every(k=>S.mats[k]>=c[k]);
+function fragua(){
+ $('#gear').innerHTML=GEAR.map(g=>{const t=S.gear[g.id]||0,c=cost(t),max=t>=MAXT;
+  return `<div class="card"><h3>${g.n}</h3><div class="pips">${Array.from({length:MAXT},(_,i)=>`<i class="${i<t?'f':''}"></i>`).join('')}</div><span class="note">${max?'Nivel máximo':`Nivel ${t+1}: ${c.hierro} hierro, ${c.madera} madera, ${c.cuero} cuero`}</span><button class="btn go" data-g="${g.id}" ${max||!can(c)?'disabled':''}>${max?'Completo':'Forjar'}</button></div>`}).join('');
+}
+$('#gear').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||b.disabled)return;const id=b.dataset.g,c=cost(S.gear[id]||0);if(!can(c))return;for(const k in c)S.mats[k]-=c[k];S.gear[id]=(S.gear[id]||0)+1;save();hud();fragua();blip(523);setTimeout(()=>blip(784),100)};
+
+function diario(){
+ const t=S.log[day()]||{},mx=Math.max(10,...EX.map(e=>t[e.id]||0));
+ const unit=e=>e.sec?' golpes':'';
+ $('#today').innerHTML=EX.map(e=>`<div class="b"><span>${e.n}</span><div><i style="width:${(t[e.id]||0)/mx*100}%"></i></div><span>${t[e.id]||0}</span></div>`).join('');
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=day(d),v=Object.values(S.log[k]||{}).reduce((a,b)=>a+b,0);return{l:d.toLocaleDateString('es',{weekday:'short'}).slice(0,2),v}});
+ const wm=Math.max(10,...days.map(d=>d.v));
+ $('#week').innerHTML=days.map(d=>`<div style="height:${d.v/wm*100}%" title="${d.v} reps"><span>${d.l}</span></div>`).join('');
+ let s=0;for(let d=new Date();;d.setDate(d.getDate()-1)){const k=day(d);if(S.log[k]&&Object.keys(S.log[k]).length)s++;else if(k!==day())break;if(s>999)break}
+ $('#streak').textContent=s?`Racha: ${s} día${s>1?'s':''} seguidos entrenando.`:'Aún no has entrenado hoy. ¡Un trasgo te espera!';
+ const bm=Math.max(10,...EX.map(e=>S.best[e.id]||0));
+ $('#best').innerHTML=EX.map(e=>`<div class="b"><span>${e.n}</span><div><i style="width:${(S.best[e.id]||0)/bm*100}%;background:var(--sun)"></i></div><span>${S.best[e.id]||0}</span></div>`).join('');
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+ if(b.dataset.t!=='pelea')stopPlank();
+ ({pelea:fight,mina,fragua,diario})[b.dataset.t]()};
+function who(){const w=$('#who');w.innerHTML='';P.list.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;w.appendChild(o)});w.value=P.cur}
+function all(){stopPlank();clearTimeout(idleT);serie=0;combo=1;ex=beast().weak;who();hud();fight();mina();fragua();diario()}
+$('#who').onchange=e=>{P.cur=+e.target.value;load();save();all()};
+$('#addP').onclick=()=>{$('#newP').hidden=false;$('#pname').focus()};
+const addP=()=>{const n=$('#pname').value.trim();if(!n)return;P.list.push(n);P.cur=P.list.length-1;$('#pname').value='';$('#newP').hidden=true;load();save();all()};
+$('#okP').onclick=addP;$('#pname').onkeydown=e=>{if(e.key==='Enter')addP()};
+all();
+}
+</script>
+</body>
+</html>

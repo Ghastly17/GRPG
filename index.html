@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sudor y Leyenda</title>
+<meta name="claude:search" content="Sudor y Leyenda is a fitness role-playing game where every real exercise rep you do hits a creature from world folklore, from the Japanese kappa to the Norwegian troll, each with its legend. The device camera tracks your body with pose detection and counts push-ups, squats, sit-ups, lunges, curls and plank time, or you tap once per rep; you trade logged steps for iron and wood, forge gear that boosts your damage, and track your workout diary. Dark night-blue game housing with illustrated monsters, a big hit button and health bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, sweaty, a bit epic; a pocket arcade cabinet for your living-room workout
+   IDEA: a village fair bestiary poster where each rep is a blow against a folklore beast
+   PICTURE: the creature itself, big, with its health bar and the giant hit button under it
+   COLOUR and TYPE: night indigo ground, terracotta red for blows, saffron for rewards; Lilita One + Nunito
+   LAYOUT: top bar with hero stats, tabs, then one stage per tab; stacks to one column on phones */
+:root{color-scheme:dark;--bg:#14163a;--panel:#1f2252;--panel2:#2a2e6a;--ink:#f6efe2;--dim:#b9b6d6;--red:#e2492b;--red2:#ff7752;--sun:#f5b700;--ok:#58c08a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#2d2f78 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;letter-spacing:.3px;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}
+header h1 span{color:var(--red2)}
+.hero{display:flex;gap:14px;align-items:center;background:var(--panel);padding:8px 14px;border-radius:16px}
+.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,#pname{font:inherit;font-size:16px;font-weight:800;background:var(--panel);color:var(--ink);border:0;border-radius:12px;padding:0 12px;min-height:44px}
+#pname{background:#0d0f2a;width:140px}
+.lv{font-family:"Lilita One";font-size:26px;color:var(--sun);white-space:nowrap}
+.xpbar,.hp{height:12px;background:#0d0f2a;border-radius:99px;overflow:hidden;width:160px}
+.xpbar i,.hp i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .25s}
+.mats{display:flex;gap:10px;font-weight:800;font-size:14px;color:var(--dim)}
+.mats b{color:var(--ink)}
+nav{display:flex;gap:8px;margin:18px 0;overflow-x:auto}
+nav button{background:var(--panel);padding:0 18px;font-weight:800;flex:none}
+nav button[aria-selected=true]{background:var(--red);color:#fff}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.card{background:var(--panel);border-radius:20px;padding:18px}
+.stage{position:relative;background:linear-gradient(#262a6e,#191b48 70%,#101231);border-radius:20px;padding:18px;overflow:hidden}
+.stage svg.mon{display:block;width:min(100%,340px);height:auto;margin:6px auto 0}
+.stage .hp{width:100%;height:18px;margin-top:8px}.stage .hp i{background:var(--red)}
+.mname{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mname h2{font-size:30px}.mname small{color:var(--dim)}
+.hit{width:100%;min-height:96px;margin-top:14px;background:var(--red);color:#fff;font-family:"Lilita One";font-size:34px;border-radius:20px;box-shadow:0 6px 0 #8c2412;transition:transform .05s}
+.hit[disabled]{opacity:.6;cursor:default}.hit:active{transform:translateY(4px);box-shadow:0 2px 0 #8c2412}
+.hit small{display:block;font:700 14px Nunito;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--panel2);padding:0 14px;font-weight:700;position:relative}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip em{font-style:normal;font-size:12px;background:var(--sun);color:#222;border-radius:6px;padding:1px 6px;margin-left:6px}
+.pop{position:absolute;font-family:"Lilita One";font-size:30px;color:var(--sun);pointer-events:none;animation:up .8s ease-out forwards;text-shadow:0 2px 0 #000}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.shake{animation:sh .15s}@keyframes sh{50%{transform:translateX(6px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}.pop{display:none}}
+.legend{font-size:14px;color:var(--dim);margin:4px 0 0}.legend b{color:var(--sun);font-weight:800}
+.cam{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam.mir video,.cam.mir canvas{transform:scaleX(-1)}
+.camst{position:absolute;left:8px;right:8px;bottom:8px;background:#0b0c24d9;border-radius:10px;padding:6px 10px;font-weight:800;font-size:14px}
+.meter{height:10px;background:#0d0f2a;border-radius:99px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
+.stage.cammode svg.mon{width:min(60%,200px)}
+.tip{font-size:14px;background:var(--panel2);border-radius:12px;padding:8px 12px;margin-top:10px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--dim);font-size:14px}
+.stats b{color:var(--ink);font-size:18px}
+.list{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel2);border-radius:16px;padding:8px 12px;text-align:left;width:100%}
+.mrow svg{width:64px;height:64px}
+.mrow[disabled]{opacity:.45;cursor:not-allowed}
+.mrow .t{font-weight:800}.mrow .s{font-size:13px;color:var(--dim)}
+.mrow.cur{outline:3px solid var(--sun)}
+.tag{font-size:13px;font-weight:800;color:var(--sun);white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=number]{font:inherit;font-size:16px;background:#0d0f2a;color:var(--ink);border:2px solid var(--panel2);border-radius:12px;padding:10px 12px;width:150px;min-height:44px}
+.btn{background:var(--panel2);padding:0 16px;font-weight:800}
+.btn.go{background:var(--sun);color:#222}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gear .card{display:flex;flex-direction:column;gap:8px}
+.pips{display:flex;gap:4px}.pips i{width:18px;height:8px;border-radius:4px;background:#0d0f2a}.pips i.f{background:var(--sun)}
+.bars .b{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars .b div{height:14px;background:#0d0f2a;border-radius:99px;overflow:hidden}.bars .b div i{display:block;height:100%;background:var(--red2)}
+.bars .b span:last-child{text-align:right;font-weight:800}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px}
+.week div{background:var(--red);border-radius:6px 6px 2px 2px;min-height:3px;position:relative}
+.week span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--dim)}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}.modal .card{max-width:420px;text-align:center}
+.modal h2{font-size:38px;color:var(--sun)}
+.note{font-size:13px;color:var(--dim)}
+h3{font-size:22px;margin-bottom:8px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.xpbar{width:100px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Sudor <span>y</span> Leyenda</h1>
+  <div class="who"><select id="who" aria-label="Jugador"></select><button class="btn" id="addP" aria-label="Añadir jugador">+ Jugador</button><span id="newP" hidden><input id="pname" maxlength="16" placeholder="Nombre" aria-label="Nombre del jugador"><button class="btn go" id="okP">Crear</button></span></div>
+  <div class="hero">
+    <div class="lv" id="lv">Nv 1</div>
+    <div><div class="xpbar"><i id="xpi"></i></div><div class="note" id="xpt"></div></div>
+    <div class="mats" id="mats"></div>
+  </div>
+</header>
+<nav role="tablist">
+  <button role="tab" data-t="pelea" aria-selected="true">Combate</button>
+  <button role="tab" data-t="mina">Mina y bosque</button>
+  <button role="tab" data-t="fragua">Fragua</button>
+  <button role="tab" data-t="diario">Diario</button>
+</nav>
+
+<section id="pelea" class="on">
+  <div class="grid">
+    <div class="stage" id="stage">
+      <div class="mname"><h2 id="mn"></h2><small id="mhp"></small></div>
+      <div class="hp"><i id="mhpi"></i></div>
+      <p class="legend" id="leg"></p>
+      <div id="msvg"></div>
+      <div class="row" style="margin-top:10px"><button class="btn go" id="camBtn">Activar cámara</button><button class="btn" id="flip" hidden>Cambiar cámara</button></div>
+      <div class="cam" id="cam" hidden><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="camst"><span id="camst">Cargando…</span><div class="meter"><i id="mtr"></i></div></div></div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="chips" id="chips"></div>
+      <button class="hit" id="hit"></button>
+      <div class="stats"><span>Serie <b id="serie">0</b></span><span>Combo <b id="combo">x1</b></span><span>Daño/rep <b id="dpr">0</b></span></div>
+      <p class="note" id="rage">Con la cámara activada, cada repetición bien hecha golpea sola. Sin cámara, pulsa el botón (o la barra espaciadora) tras cada repetición. Si descansas más de 30 s, la criatura se cura un poco.</p>
+    </div>
+    <div class="card">
+      <h3>Bestiario</h3>
+      <div class="list" id="beasts"></div>
+    </div>
+  </div>
+</section>
+
+<section id="mina">
+  <div class="grid">
+    <div class="card">
+      <h3>Pasos de hoy</h3>
+      <p class="note">Apunta los pasos que marca tu móvil o reloj. Cada 300 pasos dan para un viaje a la mina o al bosque.</p>
+      <div class="row"><input type="number" id="steps" min="0" step="100" inputmode="numeric" aria-label="Pasos de hoy"><button class="btn go" id="saveSteps">Guardar</button></div>
+      <p class="big" style="font-size:34px;margin:16px 0 4px" id="stepsLeft"></p>
+      <p class="note">pasos disponibles para recolectar</p>
+      <div class="row" style="margin-top:12px"><button class="btn" id="mine">Minar hierro · 300</button><button class="btn" id="chop">Talar madera · 300</button></div>
+      <p class="note" id="gmsg"></p>
+    </div>
+    <div class="card">
+      <h3>Cómo se juega</h3>
+      <p>Las criaturas vienen de leyendas de todo el mundo. Cada una tiene un ejercicio débil que hace doble daño. Al vencerla ganas experiencia y cuero. Con los pasos consigues hierro y madera, y en la fragua los conviertes en equipo que sube tu daño.</p>
+      <p class="note">La cámara cuenta tus repeticiones; el vídeo se analiza en tu propio dispositivo y no se envía a ningún sitio. Escucha a tu cuerpo y para si algo duele.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fragua">
+  <p class="note" style="margin-top:0">Cada nivel de equipo suma un 8 % de daño a todos tus golpes.</p>
+  <div class="gear" id="gear"></div>
+</section>
+
+<section id="diario">
+  <div class="grid">
+    <div class="card"><h3>Hoy</h3><div class="bars" id="today"></div><p class="note" id="streak"></p></div>
+    <div class="card"><h3>Últimos 7 días</h3><div class="week" id="week"></div><div style="height:24px"></div><h3>Mejores series</h3><div class="bars" id="best"></div></div>
+  </div>
+</section>
+</div>
+
+<div class="modal" id="win"><div class="card"><h2>¡Victoria!</h2><p id="winTxt"></p><button class="btn go" id="winOk">Seguir entrenando</button></div></div>
+
+<script>
+{
+const EX=[
+ {id:'flex',n:'Flexiones'},{id:'sent',n:'Sentadillas'},{id:'abd',n:'Abdominales'},
+ {id:'zanc',n:'Zancadas'},{id:'curl',n:'Curl de bíceps'},{id:'planc',n:'Plancha',sec:true}];
+const BEASTS=[
+ {id:'trasgo',n:'Trasgo',o:'España',hp:60,lv:1,weak:'sent',c:'#d9482b',c2:'#8f2615',k:'imp',d:'Duende doméstico del norte de España que de noche esconde cosas y desordena la casa. Dicen que se va si le pides una tarea imposible, como llenar un cesto de agua.'},
+ {id:'kappa',n:'Kappa',o:'Japón',hp:110,lv:2,weak:'abd',c:'#5aa84a',c2:'#3c6e31',k:'kappa',d:'Criatura de los ríos con un plato de agua en la cabeza que le da su fuerza. Es muy educado: si le haces una reverencia, la devuelve, derrama el agua y se queda sin fuerzas.'},
+ {id:'curu',n:'Curupira',o:'Brasil',hp:170,lv:3,weak:'zanc',c:'#e07a3a',c2:'#a14d1c',k:'curu',d:'Guardián de la selva amazónica, de pelo rojo como el fuego y con los pies al revés. Sus huellas apuntan hacia atrás para despistar a los cazadores.'},
+ {id:'leshy',n:'Leshy',o:'Rusia y pueblos eslavos',hp:240,lv:4,weak:'curl',c:'#7a5a3a',c2:'#4d3822',k:'leshy',d:'Espíritu del bosque que crece hasta la altura de los árboles o encoge como una hierba. Hace que los viajeros se pierdan; para librarse de él había que ponerse la ropa del revés.'},
+ {id:'tikb',n:'Tikbalang',o:'Filipinas',hp:320,lv:5,weak:'flex',c:'#4a3b5c',c2:'#2a2036',k:'horse',d:'Ser muy alto con cabeza y patas de caballo que confunde a los caminantes en la montaña. Quien logra arrancarle una de sus crines mágicas lo convierte en su aliado.'},
+ {id:'chupa',n:'Chupacabras',o:'Puerto Rico y América Latina',hp:400,lv:6,weak:'planc',c:'#6f7d6a',c2:'#414b3e',k:'chupa',d:'Leyenda moderna nacida en 1995: una criatura con púas en la espalda y ojos rojos a la que culpaban de atacar cabras por la noche.'},
+ {id:'troll',n:'Troll',o:'Noruega',hp:500,lv:7,weak:'sent',c:'#6c7f96',c2:'#45546a',k:'troll',d:'Gigante de las montañas escandinavas, fuerte pero torpe, que se convierte en piedra con la luz del sol. Muchas rocas de Noruega serían trolls que se quedaron fuera al amanecer.'},
+ {id:'golem',n:'Gólem',o:'Praga, tradición judía',hp:620,lv:8,weak:'flex',c:'#b06d3e',c2:'#7a4422',k:'golem',d:'Figura de barro a la que, según la leyenda, el rabino Loew dio vida para proteger su barrio. Llevaba escrita en la frente la palabra «emet» (verdad); al borrar una letra se detenía.'},
+ {id:'yeti',n:'Yeti',o:'Himalaya',hp:760,lv:10,weak:'zanc',c:'#e8eef6',c2:'#a9b6c8',k:'yeti',d:'El «abominable hombre de las nieves» de Nepal y el Tíbet: un gran ser peludo y blanco del que solo se encuentran huellas enormes en la nieve.'},
+ {id:'kraken',n:'Kraken',o:'Noruega, mares del norte',hp:900,lv:12,weak:'curl',c:'#8a4fa0',c2:'#57306a',k:'kraken',d:'Monstruo marino gigante que hundía barcos. Los marineros lo confundían con una isla. Puede que naciera de avistamientos de calamares gigantes reales.'}];
+const GEAR=[{id:'guan',n:'Guantes de hierro'},{id:'cint',n:'Cinturón de cuero'},{id:'zapa',n:'Zapatillas de viento'},{id:'amul',n:'Amuleto del roble'}];
+const MAXT=5,STEP_COST=300;
+const $=s=>document.querySelector(s);
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let P={list:['Jugador 1'],cur:0};
+try{const r=JSON.parse(localStorage.getItem('syl-players'));if(r&&r.list&&r.list.length)P=r}catch(e){}
+const KEY=()=>P.cur?'syl-v1-'+P.cur:'syl-v1';
+let S;
+function load(){S={xp:0,mats:{hierro:0,madera:0,cuero:0},gear:{},log:{},best:{},steps:{},spent:{},cur:'trasgo',hp:{},kills:{}};
+ try{const r=JSON.parse(localStorage.getItem(KEY()));if(r)S=Object.assign(S,r)}catch(e){}}
+load();
+const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(S));localStorage.setItem('syl-players',JSON.stringify(P))}catch(e){}};
+const lvl=()=>Math.floor(Math.sqrt(S.xp/40))+1, need=l=>40*(l-1)**2;
+let ex='flex',serie=0,combo=1,lastHit=0,plankT=null,plankS=0,idleT=null;
+const beast=()=>BEASTS.find(b=>b.id===S.cur)||BEASTS[0];
+const gearMult=()=>1+0.08*GEAR.reduce((a,g)=>a+(S.gear[g.id]||0),0);
+const dmg=()=>{const b=beast();return Math.round((3+lvl())*gearMult()*(b.weak===ex?2:1)*combo)};
+
+function mon(b,size){
+ const C=b.c,D=b.c2;let body='';
+ const eye=(x,y,r=9,i='#111',w='#fff')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${w}"/><circle cx="${x+2}" cy="${y+1}" r="${r*.5}" fill="${i}"/>`;
+ const shine=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".14"/>`;
+ const K={
+ imp:`<path d="M60 70 L45 30 L75 58Z M140 70 L155 30 L125 58Z" fill="${D}"/><ellipse cx="100" cy="115" rx="52" ry="58" fill="${C}"/><path d="M58 72 Q100 10 142 72Z" fill="#a31d1d"/><circle cx="100" cy="30" r="8" fill="#f5b700"/>${shine(85,100,26,22)}${eye(82,105)}${eye(118,105)}<path d="M80 138 Q100 152 120 138" stroke="#3a0d05" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ kappa:`<ellipse cx="100" cy="125" rx="66" ry="56" fill="#7a5a30"/><path d="M50 120 Q100 80 150 120" stroke="#5b4222" stroke-width="5" fill="none"/><ellipse cx="100" cy="115" rx="48" ry="58" fill="${C}"/>${shine(85,95,22,24)}<ellipse cx="100" cy="58" rx="34" ry="10" fill="#bfe6f5" stroke="#fff" stroke-width="4"/>${eye(82,100)}${eye(118,100)}<path d="M88 122 L112 122 L100 140Z" fill="#f5b700"/>`,
+ curu:`<path d="M50 80 L40 30 L65 55 L70 15 L90 50 L100 10 L112 50 L130 15 L136 55 L162 30 L150 80Z" fill="#e2492b"/><ellipse cx="100" cy="112" rx="46" ry="52" fill="${C}"/>${shine(86,96,20,20)}${eye(84,104)}${eye(116,104)}<path d="M86 135 Q100 128 114 135" stroke="#5a2a10" stroke-width="5" fill="none"/><path d="M70 160 l-28 8 0 10 34 0Z M130 160 l-28 8 0 10 34 0Z" fill="${D}"/>`,
+ leshy:`<rect x="68" y="80" width="64" height="100" rx="18" fill="${C}"/><g fill="#3f8a4a"><circle cx="70" cy="62" r="30"/><circle cx="130" cy="62" r="30"/><circle cx="100" cy="42" r="34"/></g><circle cx="88" cy="40" r="14" fill="#fff" opacity=".12"/>${eye(88,110,8,'#111','#c8f07a')}${eye(114,110,8,'#111','#c8f07a')}<path d="M80 130 Q100 175 120 130" fill="#5f8f3a"/><path d="M68 120 L40 100 M132 120 L162 98" stroke="${D}" stroke-width="10" stroke-linecap="round"/>`,
+ horse:`<rect x="70" y="100" width="60" height="75" rx="20" fill="${C}"/><g transform="rotate(-12 100 70)"><ellipse cx="100" cy="72" rx="30" ry="52" fill="${C}"/><ellipse cx="100" cy="112" rx="22" ry="16" fill="${D}"/><circle cx="92" cy="114" r="3" fill="#000"/><circle cx="108" cy="114" r="3" fill="#000"/></g><path d="M115 22 Q140 60 128 110 L122 60Z" fill="#111"/><path d="M78 28 L72 10 L88 24Z M114 24 L122 8 L124 28Z" fill="${D}"/>${eye(86,64,7,'#e2492b')}${eye(108,60,7,'#e2492b')}${shine(90,50,10,18)}`,
+ chupa:`<path d="M50 95 l10-25 10 22 10-28 10 26 12-30 10 28 12-24 10 26 10-20 6 26Z" fill="#2c3329"/><ellipse cx="105" cy="125" rx="62" ry="45" fill="${C}"/>${shine(90,110,26,14)}<ellipse cx="68" cy="118" rx="14" ry="10" fill="#e2492b"/><ellipse cx="96" cy="114" rx="14" ry="10" fill="#e2492b"/><path d="M70 145 l5 12 5-12 M92 145 l5 12 5-12" fill="#fff"/><path d="M60 165 l-6 16 M150 165 l6 16" stroke="${D}" stroke-width="10" stroke-linecap="round"/>`,
+ troll:`<rect x="45" y="55" width="110" height="122" rx="44" fill="${C}"/>${shine(80,85,26,30)}<path d="M50 62 Q100 22 150 62" fill="#5d7a3a"/>${eye(80,98,7)}${eye(120,98,7)}<ellipse cx="100" cy="122" rx="18" ry="22" fill="${D}"/><path d="M75 150 Q100 162 125 150" stroke="#222" stroke-width="5" fill="none"/><path d="M80 148 l4-14 6 12 M120 148 l-4-14 -6 12" fill="#f3e6cf"/>`,
+ golem:`<rect x="60" y="40" width="80" height="62" rx="8" fill="${C}"/><rect x="45" y="102" width="110" height="74" rx="10" fill="${D}"/><rect x="25" y="106" width="22" height="60" rx="6" fill="${C}"/><rect x="153" y="106" width="22" height="60" rx="6" fill="${C}"/><rect x="66" y="46" width="30" height="20" rx="4" fill="#fff" opacity=".14"/><text x="100" y="62" text-anchor="middle" font-size="16" font-weight="700" fill="#3a1d0b">אמת</text>${eye(84,80,7,'#111','#f5b700')}${eye(116,80,7,'#111','#f5b700')}<path d="M70 130 L130 130 M80 150 L120 150" stroke="#5a3016" stroke-width="4"/>`,
+ yeti:`<path d="M42 175 L48 70 Q100 20 152 70 L158 175 L145 165 L132 178 L118 165 L100 178 L82 165 L68 178 L55 165Z" fill="${C}"/><ellipse cx="100" cy="92" rx="34" ry="28" fill="#5f86b8"/>${eye(88,88,7)}${eye(112,88,7)}<path d="M86 106 Q100 116 114 106" stroke="#1d2c48" stroke-width="5" fill="none"/>${shine(78,60,20,12)}`,
+ kraken:`<path d="M10 150 Q40 140 60 152 T110 150 T160 152 T200 148 L200 200 L0 200Z" fill="#2a64a8" opacity=".6"/><g stroke="${C}" stroke-width="16" fill="none" stroke-linecap="round"><path d="M70 120 Q40 140 30 110 Q22 90 40 90"/><path d="M130 120 Q160 140 170 110 Q178 90 160 90"/><path d="M85 130 Q75 170 55 165"/><path d="M115 130 Q125 170 145 165"/></g><ellipse cx="100" cy="85" rx="48" ry="60" fill="${C}"/>${shine(84,60,18,26)}${eye(84,100,9,'#111','#f5b700')}${eye(116,100,9,'#111','#f5b700')}`};
+ body=K[b.k]||K.imp;
+ return `<svg class="${size?'':'mon'}" viewBox="0 0 200 200" role="img" aria-label="${b.n}"><ellipse cx="100" cy="186" rx="62" ry="10" fill="#000" opacity=".35"/>${body}</svg>`;
+}
+
+function hud(){
+ const l=lvl(),a=need(l),z=need(l+1);
+ $('#lv').textContent='Nv '+l;$('#xpi').style.width=((S.xp-a)/(z-a)*100)+'%';
+ $('#xpt').textContent=(S.xp-a)+' / '+(z-a)+' XP';
+ $('#mats').innerHTML=`<span>Hierro <b>${S.mats.hierro}</b></span><span>Madera <b>${S.mats.madera}</b></span><span>Cuero <b>${S.mats.cuero}</b></span>`;
+}
+function fight(){
+ const b=beast();if(S.hp[b.id]==null)S.hp[b.id]=b.hp;
+ $('#mn').textContent=b.n;$('#leg').innerHTML=`<b>${b.o}.</b> `+b.d;$('#mhp').textContent=S.hp[b.id]+' / '+b.hp+' PV';
+ $('#mhpi').style.width=(S.hp[b.id]/b.hp*100)+'%';$('#msvg').innerHTML=mon(b);
+ $('#chips').innerHTML=EX.map(e=>`<button class="chip" data-e="${e.id}" aria-pressed="${e.id===ex}">${e.n}${e.id===b.weak?'<em>Débil ×2</em>':''}</button>`).join('');
+ const E=EX.find(e=>e.id===ex);
+ $('#hit').disabled=!!(cam.on&&E.sec);$('#tip').hidden=!cam.on;if(cam.on)$('#tip').textContent=TIP[ex];
+ $('#hit').innerHTML=cam.on&&E.sec?'La cámara mide tu plancha<small>Cada 2 s con el cuerpo recto es un golpe</small>':E.sec?(plankT?`Parar plancha · ${plankS}s<small>Cada 2 s de plancha es un golpe</small>`:'Empezar plancha<small>Cada 2 s de plancha es un golpe</small>'):`+1 ${E.n}<small>${cam.on?'La cámara cuenta sola; usa esto si no te detecta':'Pulsa después de cada repetición'}</small>`;
+ $('#serie').textContent=serie;$('#combo').textContent='x'+combo.toFixed(1).replace('.0','');$('#dpr').textContent=dmg();
+ $('#beasts').innerHTML=BEASTS.map(m=>{const lock=lvl()<m.lv;return `<button class="mrow${m.id===S.cur?' cur':''}" data-b="${m.id}" ${lock?'disabled':''}>${mon(m,1)}<span><span class="t">${m.n}</span><br><span class="s">${lock?'Se desbloquea en el nivel '+m.lv:m.o+'. Débil a '+EX.find(e=>e.id===m.weak).n.toLowerCase()+'.'}</span></span><span class="tag">${S.kills[m.id]?'×'+S.kills[m.id]:''}</span></button>`}).join('');
+}
+let ac;function blip(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='square';g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}catch(e){}}
+function strike(){
+ const b=beast(),now=Date.now();
+ combo=now-lastHit<4000?Math.min(2,combo+0.1):1;lastHit=now;
+ const d=dmg();S.hp[b.id]=Math.max(0,S.hp[b.id]-d);serie++;
+ const t=day();S.log[t]=S.log[t]||{};S.log[t][ex]=(S.log[t][ex]||0)+1;
+ if(serie>(S.best[ex]||0))S.best[ex]=serie;
+ const st=$('#stage'),p=document.createElement('div');p.className='pop';p.textContent='-'+d;
+ p.style.left=(35+Math.random()*30)+'%';p.style.top='120px';st.appendChild(p);setTimeout(()=>p.remove(),800);
+ const sv=$('#msvg svg');sv&&sv.classList.add('shake');blip(220+combo*120);
+ clearTimeout(idleT);idleT=setTimeout(rest,30000);
+ if(S.hp[b.id]<=0)return win(b);
+ save();fight();
+}
+function rest(){const b=beast();S.hp[b.id]=Math.min(b.hp,S.hp[b.id]+Math.ceil(b.hp*.05));serie=0;combo=1;save();fight();idleT=setTimeout(rest,10000)}
+function win(b){
+ stopPlank();clearTimeout(idleT);
+ const xp=Math.round(b.hp/2),cu=1+Math.floor(b.hp/150);
+ S.xp+=xp;S.mats.cuero+=cu;S.kills[b.id]=(S.kills[b.id]||0)+1;S.hp[b.id]=b.hp;
+ $('#winTxt').textContent=`Has vencido a ${b.n} con ${serie} repeticiones en esta serie. Ganas ${xp} XP y ${cu} de cuero.`;
+ serie=0;combo=1;save();hud();fight();$('#win').classList.add('on');blip(660);setTimeout(()=>blip(880),120);
+}
+function stopPlank(){if(plankT){clearInterval(plankT);plankT=null;plankS=0}}
+$('#hit').onclick=()=>{
+ const E=EX.find(e=>e.id===ex);
+ if(!E.sec)return strike();
+ if(plankT){stopPlank();fight();return}
+ plankS=0;plankT=setInterval(()=>{plankS++;if(plankS%2===0)strike();else fight()},1000);fight();
+};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('#pelea').classList.contains('on')&&!$('#win').classList.contains('on')&&!['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();$('#hit').click()}});
+$('#chips').onclick=e=>{const c=e.target.closest('[data-e]');if(!c)return;stopPlank();ex=c.dataset.e;serie=0;combo=1;cam.phase=0;cam.ema=null;cam.hold=0;fight()};
+$('#beasts').onclick=e=>{const c=e.target.closest('[data-b]');if(!c||c.disabled)return;stopPlank();S.cur=c.dataset.b;ex=beast().weak;serie=0;combo=1;save();fight()};
+$('#winOk').onclick=()=>$('#win').classList.remove('on');
+
+const avail=()=>(S.steps[day()]||0)-(S.spent[day()]||0);
+function mina(){$('#steps').value=S.steps[day()]||'';$('#stepsLeft').textContent=avail().toLocaleString('es');$('#mine').disabled=$('#chop').disabled=avail()<STEP_COST}
+$('#saveSteps').onclick=()=>{const v=Math.max(0,Math.floor(+$('#steps').value||0));S.steps[day()]=Math.max(v,S.spent[day()]||0);save();mina();$('#gmsg').textContent='Pasos guardados.'};
+const gather=(m,txt)=>{if(avail()<STEP_COST)return;S.spent[day()]=(S.spent[day()]||0)+STEP_COST;S.mats[m]++;save();hud();mina();$('#gmsg').textContent=txt;blip(330)};
+$('#mine').onclick=()=>gather('hierro','Has sacado una pieza de hierro.');
+$('#chop').onclick=()=>gather('madera','Has cortado un tronco de madera.');
+
+const cost=t=>({hierro:2*(t+1),madera:2*(t+1),cuero:t+1});
+const can=c=>Object.keys(c).every(k=>S.mats[k]>=c[k]);
+function fragua(){
+ $('#gear').innerHTML=GEAR.map(g=>{const t=S.gear[g.id]||0,c=cost(t),max=t>=MAXT;
+  return `<div class="card"><h3>${g.n}</h3><div class="pips">${Array.from({length:MAXT},(_,i)=>`<i class="${i<t?'f':''}"></i>`).join('')}</div><span class="note">${max?'Nivel máximo':`Nivel ${t+1}: ${c.hierro} hierro, ${c.madera} madera, ${c.cuero} cuero`}</span><button class="btn go" data-g="${g.id}" ${max||!can(c)?'disabled':''}>${max?'Completo':'Forjar'}</button></div>`}).join('');
+}
+$('#gear').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||b.disabled)return;const id=b.dataset.g,c=cost(S.gear[id]||0);if(!can(c))return;for(const k in c)S.mats[k]-=c[k];S.gear[id]=(S.gear[id]||0)+1;save();hud();fragua();blip(523);setTimeout(()=>blip(784),100)};
+
+function diario(){
+ const t=S.log[day()]||{},mx=Math.max(10,...EX.map(e=>t[e.id]||0));
+ const unit=e=>e.sec?' golpes':'';
+ $('#today').innerHTML=EX.map(e=>`<div class="b"><span>${e.n}</span><div><i style="width:${(t[e.id]||0)/mx*100}%"></i></div><span>${t[e.id]||0}</span></div>`).join('');
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=day(d),v=Object.values(S.log[k]||{}).reduce((a,b)=>a+b,0);return{l:d.toLocaleDateString('es',{weekday:'short'}).slice(0,2),v}});
+ const wm=Math.max(10,...days.map(d=>d.v));
+ $('#week').innerHTML=days.map(d=>`<div style="height:${d.v/wm*100}%" title="${d.v} reps"><span>${d.l}</span></div>`).join('');
+ let s=0;for(let d=new Date();;d.setDate(d.getDate()-1)){const k=day(d);if(S.log[k]&&Object.keys(S.log[k]).length)s++;else if(k!==day())break;if(s>999)break}
+ $('#streak').textContent=s?`Racha: ${s} día${s>1?'s':''} seguidos entrenando.`:'Aún no has entrenado hoy. ¡Un trasgo te espera!';
+ const bm=Math.max(10,...EX.map(e=>S.best[e.id]||0));
+ $('#best').innerHTML=EX.map(e=>`<div class="b"><span>${e.n}</span><div><i style="width:${(S.best[e.id]||0)/bm*100}%;background:var(--sun)"></i></div><span>${S.best[e.id]||0}</span></div>`).join('');
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+ if(b.dataset.t!=='pelea'){stopPlank();if(cam.on)stopCam()}
+ ({pelea:fight,mina,fragua,diario})[b.dataset.t]()};
+const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
+const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const TIP={flex:'Pon el móvil en el suelo a unos 2 m, de lado a ti, con el cuerpo entero a la vista. Cuenta cuando bajas el pecho y vuelves a estirar los brazos.',
+ sent:'Colócate a 2 o 3 m, de frente o de lado, con el cuerpo entero a la vista. Cuenta al bajar hasta casi 90° y volver a subir.',
+ abd:'Túmbate de lado a la cámara con las rodillas dobladas. Cuenta al subir el tronco y volver a bajar.',
+ zanc:'Ponte de lado a la cámara, con el cuerpo entero a la vista. Cuenta al bajar la rodilla y volver a estar de pie.',
+ curl:'Ponte de lado o de frente, con el brazo entero a la vista. Cuenta al subir la mano hasta el hombro y volver a estirar.',
+ planc:'Ponte de lado a la cámara, con el cuerpo entero a la vista. Cada 2 segundos con el cuerpo recto es un golpe.'};
+const GO={flex:'Baja el pecho',sent:'Baja',abd:'Sube el tronco',zanc:'Baja la rodilla',curl:'Sube la mano'};
+const cam={on:false,lm:null,stream:null,face:'user',raf:0,phase:0,ema:null,lastRep:0,lastT:0,hold:0,vt:-1};
+const J={L:{s:11,e:13,w:15,h:23,k:25,a:27},R:{s:12,e:14,w:16,h:24,k:26,a:28}};
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+let asp=4/3;
+const ang=(a,b,c)=>{let g=Math.abs((Math.atan2(a.y-b.y,(a.x-b.x)*asp)-Math.atan2(c.y-b.y,(c.x-b.x)*asp))*180/Math.PI);return g>180?360-g:g};
+const RULE={
+ flex:{keys:['s','e','w','h','a'],m:(l,j)=>ang(l[j.s],l[j.e],l[j.w]),start:v=>v>150,peak:v=>v<95,lo:80,hi:165,guard:(l,j)=>ang(l[j.s],l[j.h],l[j.a])>135},
+ sent:{keys:['h','k','a'],m:(l,j)=>ang(l[j.h],l[j.k],l[j.a]),start:v=>v>160,peak:v=>v<110,lo:90,hi:170},
+ abd:{keys:['s','h','k'],m:(l,j)=>ang(l[j.s],l[j.h],l[j.k]),start:v=>v>115,peak:v=>v<75,lo:60,hi:130},
+ zanc:{keys:['h','k','a'],m:l=>Math.min(ang(l[23],l[25],l[27]),ang(l[24],l[26],l[28])),start:v=>v>160,peak:v=>v<110,lo:90,hi:170},
+ curl:{keys:['s','e','w'],m:(l,j)=>ang(l[j.s],l[j.e],l[j.w]),start:v=>v>140,peak:v=>v<55,lo:40,hi:160},
+ planc:{keys:['s','h','a'],m:(l,j)=>ang(l[j.s],l[j.h],l[j.a]),hold:(v,l,j)=>v>155&&Math.abs(l[j.s].y-l[j.a].y)<Math.abs(l[j.s].x-l[j.a].x)*asp*.6,lo:120,hi:180}};
+const camSt=t=>{$('#camst').textContent=t};
+function analyze(l,t,dt){
+ const R=RULE[ex],vis=s=>R.keys.reduce((a,k)=>a+(l[J[s][k]].visibility||0),0)/R.keys.length;
+ const sd=vis('L')>=vis('R')?'L':'R',j=J[sd];
+ if(vis(sd)<.55){camSt('No te veo bien. Aléjate un poco para que se vea el cuerpo entero.');$('#mtr').style.width='0';return}
+ const raw=R.m(l,j);cam.ema=cam.ema==null?raw:cam.ema*.5+raw*.5;const v=cam.ema;
+ $('#mtr').style.width=Math.max(0,Math.min(100,(R.hi-v)/(R.hi-R.lo)*100))+'%';
+ if(R.hold){
+  if(R.hold(v,l,j)){cam.hold+=dt;$('#mtr').style.width=(cam.hold/2*100)+'%';camSt('¡Aguanta! Cuerpo recto');while(cam.hold>=2){cam.hold-=2;strike()}}
+  else camSt('Pon el cuerpo recto y en horizontal');
+  return}
+ if(R.guard&&!R.guard(l,j)){camSt('Mantén el cuerpo recto como una tabla');return}
+ if(cam.phase===0){camSt('Colócate en la posición inicial');if(R.start(v))cam.phase=1}
+ else if(cam.phase===1){camSt(GO[ex]);if(R.peak(v))cam.phase=2}
+ else{camSt('¡Bien! Ahora vuelve');if(R.start(v)&&t-cam.lastRep>400){cam.lastRep=t;cam.phase=1;strike()}}
+}
+function draw(l){
+ const c=$('#cv'),v=$('#vid'),x=c.getContext('2d');
+ if(c.width!==v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight}
+ x.clearRect(0,0,c.width,c.height);if(!l)return;
+ const W=c.width,H=c.height;x.lineWidth=Math.max(3,W/120);x.strokeStyle='#f5b700';x.fillStyle='#e2492b';
+ for(const[a,b]of BONES){if(l[a].visibility<.4||l[b].visibility<.4)continue;x.beginPath();x.moveTo(l[a].x*W,l[a].y*H);x.lineTo(l[b].x*W,l[b].y*H);x.stroke()}
+ for(let i=11;i<29;i++){if(l[i].visibility<.4)continue;x.beginPath();x.arc(l[i].x*W,l[i].y*H,x.lineWidth*1.4,0,7);x.fill()}
+}
+function loop(){
+ if(!cam.on)return;cam.raf=requestAnimationFrame(loop);
+ const v=$('#vid');if(v.readyState<2||v.currentTime===cam.vt)return;cam.vt=v.currentTime;
+ const t=performance.now();let res;try{res=cam.lm.detectForVideo(v,t)}catch(e){return}
+ const l=res&&res.landmarks&&res.landmarks[0];draw(l);
+ const dt=Math.min(.2,(t-(cam.lastT||t))/1000);cam.lastT=t;
+ if(!l){camSt('No veo a nadie. Ponte delante de la cámara.');return}
+ if(!$('#win').classList.contains('on'))analyze(l,t,dt);
+}
+async function startCam(){
+ $('#cam').hidden=false;$('#stage').classList.add('cammode');camSt('Pidiendo permiso para la cámara…');$('#camBtn').disabled=true;
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error(),{name:'NoCam'});
+  cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cam.face,width:{ideal:640},height:{ideal:480}},audio:false});
+  const v=$('#vid');v.srcObject=cam.stream;await v.play();asp=(v.videoWidth/v.videoHeight)||4/3;
+  $('#cam').classList.toggle('mir',cam.face==='user');
+  if(!cam.lm){camSt('Cargando el detector de movimiento (solo la primera vez)…');
+   const m=await import(CDN+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(CDN+'/wasm');
+   const o=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1});
+   try{cam.lm=await m.PoseLandmarker.createFromOptions(fs,o('GPU'))}catch(e){cam.lm=await m.PoseLandmarker.createFromOptions(fs,o('CPU'))}}
+  cam.on=true;cam.phase=0;cam.ema=null;cam.hold=0;cam.lastT=0;stopPlank();
+  $('#camBtn').textContent='Apagar cámara';$('#flip').hidden=false;$('#camBtn').disabled=false;fight();loop();
+ }catch(e){
+  stopCam();
+  const msg=e.name==='NotAllowedError'||e.name==='SecurityError'||e.name==='NoCam'
+   ?'No se puede usar la cámara aquí. Si estás en la vista previa de Claude, abre el juego desde su enlace web o el archivo en Chrome; si no, permite la cámara en los ajustes del navegador.'
+   :e.name==='NotFoundError'?'No se ha encontrado ninguna cámara en este dispositivo.'
+   :'No se pudo activar la cámara o cargar el detector. Comprueba la conexión a internet e inténtalo otra vez.';
+  $('#tip').hidden=false;$('#tip').textContent=msg;
+ }
+}
+function stopCam(){
+ cam.on=false;cancelAnimationFrame(cam.raf);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;
+ $('#cam').hidden=true;$('#stage').classList.remove('cammode');$('#camBtn').textContent='Activar cámara';$('#camBtn').disabled=false;$('#flip').hidden=true;fight();
+}
+$('#camBtn').onclick=()=>cam.on?stopCam():startCam();
+$('#flip').onclick=()=>{cam.face=cam.face==='user'?'environment':'user';stopCam();startCam()};
+function who(){const w=$('#who');w.innerHTML='';P.list.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;w.appendChild(o)});w.value=P.cur}
+function all(){stopPlank();clearTimeout(idleT);serie=0;combo=1;ex=beast().weak;who();hud();fight();mina();fragua();diario()}
+$('#who').onchange=e=>{P.cur=+e.target.value;load();save();all()};
+$('#addP').onclick=()=>{$('#newP').hidden=false;$('#pname').focus()};
+const addP=()=>{const n=$('#pname').value.trim();if(!n)return;P.list.push(n);P.cur=P.list.length-1;$('#pname').value='';$('#newP').hidden=true;load();save();all()};
+$('#okP').onclick=addP;$('#pname').onkeydown=e=>{if(e.key==='Enter')addP()};
+all();
+}
+</script>
+</body>
+</html>
