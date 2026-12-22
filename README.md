@@ -5,7 +5,7 @@ Juego de gimnasio para uso personal y familiar. Las repeticiones (contadas con l
 - `index.html`: versión actual (conteo de repeticiones con la cámara vía MediaPipe).
 - Pasos: el juego los cuenta con el sensor de movimiento del móvil mientras la página está abierta, o se apunta el total del reloj o la app de salud.
 - Historia por capítulos (la Modorra), técnicas en el Dojo (versiones más difíciles de cada ejercicio), hechizos en la Torre de magia, herrería con curls y mercado con monedas y trofeos.
-- Combates en pixel art de lado (estilo A de `estilo.html`), todo dibujado con código.
+- Combates en pixel art de lado, dibujados con código: cada figura se modela con piezas en 3D, se ilumina con la luz del lugar y se reduce a píxeles (bloque `ART` de `index.html`). No se carga ninguna imagen.
 - `estilo.html`: propuesta de estilos gráficos para los combates.
 - `v1-espana.html`: primera versión, solo folclore español.
 
